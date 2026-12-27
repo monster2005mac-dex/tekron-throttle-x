@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --tk-bg: #050811;
+  --tk-bg: #03060f;
   --tk-surface: #0b1120;
   --tk-accent: #00f0ff;
   --tk-accent-2: #8b5cf6;
-  --tk-accent-glow: rgba(0, 240, 255, 0.25);
+  --tk-accent-glow: rgba(0, 240, 255, 0.3);
 }
 
 html,
@@ -13,45 +13,145 @@ body {
   background-color: var(--tk-bg);
   color: #f8fafc;
   font-feature-settings: "tnum" on, "lnum" on;
+  overflow-x: hidden;
+}
+
+@keyframes gridDrift {
+  0% { transform: perspective(700px) rotateX(62deg) translateY(0); }
+  100% { transform: perspective(700px) rotateX(62deg) translateY(48px); }
+}
+
+@keyframes orbFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(34px, -28px, 0) scale(1.12); }
+}
+
+@keyframes orbFloatAlt {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); }
+  50% { transform: translate3d(-30px, 24px, 0) scale(0.92); }
+}
+
+@keyframes scanSweep {
+  0% { transform: translateY(-110%); opacity: 0; }
+  15% { opacity: 0.45; }
+  85% { opacity: 0.45; }
+  100% { transform: translateY(220%); opacity: 0; }
+}
+
+@keyframes borderShimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes fadeInUp {
+  0% { opacity: 0; transform: translate3d(0, 14px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 .cyber-bg {
+  position: relative;
   background-color: var(--tk-bg);
   background-image:
-    radial-gradient(circle at 18% 0%, var(--tk-accent-glow), transparent 42%),
-    radial-gradient(circle at 85% 15%, rgba(139, 92, 246, 0.14), transparent 38%),
-    linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    radial-gradient(circle at 18% 0%, var(--tk-accent-glow), transparent 44%),
+    radial-gradient(circle at 85% 18%, rgba(139, 92, 246, 0.2), transparent 42%),
+    radial-gradient(circle at 50% 100%, rgba(0, 240, 255, 0.12), transparent 50%);
+  overflow-x: hidden;
+}
+
+.cyber-bg::before {
+  content: "";
+  position: fixed;
+  left: -25%;
+  right: -25%;
+  bottom: -18vh;
+  height: 62vh;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(0, 240, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 92, 246, 0.14) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.72), transparent 90%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.72), transparent 90%);
+  animation: gridDrift 4.2s linear infinite;
+}
+
+.cyber-bg::after {
+  content: "";
+  position: fixed;
+  top: -120px;
+  left: -100px;
+  width: 420px;
+  height: 420px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, var(--tk-accent-glow) 0%, transparent 70%);
+  filter: blur(42px);
+  opacity: 0.75;
+  pointer-events: none;
+  z-index: 0;
+  animation: orbFloat 11s ease-in-out infinite;
+}
+
+.cyber-bg > * {
+  position: relative;
+  z-index: 1;
 }
 
 .cyber-card {
   position: relative;
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.82) 0%, rgba(7, 11, 22, 0.92) 100%);
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(12px);
-  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  overflow: hidden;
+  background: linear-gradient(155deg, rgba(15, 23, 42, 0.84) 0%, rgba(5, 9, 20, 0.94) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.6),
+    0 0 32px -12px var(--tk-accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 260ms ease, box-shadow 260ms ease;
+  animation: fadeInUp 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cyber-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  height: 42%;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+  animation: scanSweep 6.5s ease-in-out infinite;
+}
+
+.cyber-card:hover {
+  transform: translate3d(0, -3px, 0);
+  border-color: rgba(0, 240, 255, 0.42);
+  box-shadow:
+    0 26px 70px rgba(0, 0, 0, 0.68),
+    0 0 42px -6px var(--tk-accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .cyber-panel {
   background: rgba(11, 17, 32, 0.78);
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  backdrop-filter: blur(10px);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  backdrop-filter: blur(12px);
 }
 
 .cyber-glow {
-  box-shadow: 0 0 28px var(--tk-accent-glow);
+  box-shadow: 0 0 36px var(--tk-accent-glow);
 }
 
 .cyber-text-glow {
-  text-shadow: 0 0 18px var(--tk-accent-glow);
+  text-shadow: 0 0 22px var(--tk-accent-glow), 0 0 44px rgba(139, 92, 246, 0.25);
 }
 
 .cyber-divider {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--tk-accent), transparent);
-  opacity: 0.45;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--tk-accent), #8b5cf6, var(--tk-accent), transparent);
+  background-size: 200% 100%;
+  animation: borderShimmer 4s linear infinite;
+  opacity: 0.7;
 }
 
 .tabular-nums {
@@ -59,14 +159,14 @@ body {
 }
 
 .cyber-input {
-  background: rgba(2, 6, 23, 0.85);
-  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(2, 6, 23, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.25);
   color: #f8fafc;
   outline: none;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
 .cyber-input:focus {
   border-color: var(--tk-accent);
-  box-shadow: 0 0 0 2px var(--tk-accent-glow);
+  box-shadow: 0 0 0 3px var(--tk-accent-glow), 0 0 24px -4px var(--tk-accent-glow);
 }
