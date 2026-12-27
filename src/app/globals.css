@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --tk-bg: #03060f;
-  --tk-surface: #0b1120;
-  --tk-accent: #00f0ff;
-  --tk-accent-2: #8b5cf6;
-  --tk-accent-glow: rgba(0, 240, 255, 0.3);
+  --tk-bg: #07050c;
+  --tk-surface: #0f0b18;
+  --tk-accent: #7be8ff;
+  --tk-accent-2: #f59e0b;
+  --tk-accent-glow: rgba(123, 232, 255, 0.34);
 }
 
 html,
@@ -14,83 +14,103 @@ body {
   color: #f8fafc;
   font-feature-settings: "tnum" on, "lnum" on;
   overflow-x: hidden;
+  scroll-behavior: smooth;
 }
 
-@keyframes gridDrift {
-  0% { transform: perspective(700px) rotateX(62deg) translateY(0); }
-  100% { transform: perspective(700px) rotateX(62deg) translateY(48px); }
+@keyframes slowZoom {
+  0%, 100% { transform: scale(1.02) translate3d(0, 0, 0); }
+  50% { transform: scale(1.07) translate3d(-0.8%, -0.5%, 0); }
 }
 
-@keyframes orbFloat {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(34px, -28px, 0) scale(1.12); }
+@keyframes scrollPulse {
+  0%, 100% { transform: scaleY(0.75); opacity: 0.45; }
+  50% { transform: scaleY(1.15); opacity: 1; }
 }
 
-@keyframes orbFloatAlt {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); }
-  50% { transform: translate3d(-30px, 24px, 0) scale(0.92); }
-}
-
-@keyframes scanSweep {
-  0% { transform: translateY(-110%); opacity: 0; }
-  15% { opacity: 0.45; }
-  85% { opacity: 0.45; }
-  100% { transform: translateY(220%); opacity: 0; }
-}
-
-@keyframes borderShimmer {
+@keyframes chromeShine {
   0% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
   100% { background-position: 0% 50%; }
 }
 
 @keyframes fadeInUp {
-  0% { opacity: 0; transform: translate3d(0, 14px, 0); }
+  0% { opacity: 0; transform: translate3d(0, 16px, 0); }
   100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes orbDrift {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.5; }
+  50% { transform: translate3d(24px, -18px, 0); opacity: 0.85; }
+}
+
+.tf-hero-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: #090612;
+}
+
+.tf-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.92;
+  animation: slowZoom 28s ease-in-out infinite;
+  filter: saturate(1.08) contrast(1.04);
+}
+
+.tf-hero-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 46% 48%, rgba(8, 5, 16, 0.15) 0%, rgba(7, 5, 12, 0.55) 68%, rgba(5, 4, 10, 0.86) 100%),
+    linear-gradient(180deg, rgba(10, 7, 20, 0.62) 0%, rgba(10, 7, 20, 0.18) 38%, rgba(7, 5, 12, 0.58) 78%, rgba(7, 5, 12, 0.94) 100%);
+}
+
+.tf-ambient-orb {
+  position: absolute;
+  width: 380px;
+  height: 380px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, var(--tk-accent-glow) 0%, transparent 70%);
+  filter: blur(55px);
+  animation: orbDrift 12s ease-in-out infinite;
 }
 
 .cyber-bg {
   position: relative;
+  min-height: 100vh;
   background-color: var(--tk-bg);
-  background-image:
-    radial-gradient(circle at 18% 0%, var(--tk-accent-glow), transparent 44%),
-    radial-gradient(circle at 85% 18%, rgba(139, 92, 246, 0.2), transparent 42%),
-    radial-gradient(circle at 50% 100%, rgba(0, 240, 255, 0.12), transparent 50%);
-  overflow-x: hidden;
 }
 
 .cyber-bg::before {
   content: "";
   position: fixed;
-  left: -25%;
-  right: -25%;
-  bottom: -18vh;
-  height: 62vh;
-  pointer-events: none;
+  inset: 0;
   z-index: 0;
-  background-image:
-    linear-gradient(rgba(0, 240, 255, 0.16) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(139, 92, 246, 0.14) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.72), transparent 90%);
-  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.72), transparent 90%);
-  animation: gridDrift 4.2s linear infinite;
+  pointer-events: none;
+  background-image: url("/hero-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.42;
+  filter: blur(3px) saturate(1.05);
 }
 
 .cyber-bg::after {
   content: "";
   position: fixed;
-  top: -120px;
-  left: -100px;
-  width: 420px;
-  height: 420px;
-  border-radius: 9999px;
-  background: radial-gradient(circle, var(--tk-accent-glow) 0%, transparent 70%);
-  filter: blur(42px);
-  opacity: 0.75;
-  pointer-events: none;
+  inset: 0;
   z-index: 0;
-  animation: orbFloat 11s ease-in-out infinite;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 0%, var(--tk-accent-glow), transparent 46%),
+    linear-gradient(180deg, rgba(7, 5, 12, 0.72) 0%, rgba(7, 5, 12, 0.88) 100%);
 }
 
 .cyber-bg > * {
@@ -98,60 +118,84 @@ body {
   z-index: 1;
 }
 
+/* Techfest chamfered top HUD bar */
+.tf-topbar {
+  position: relative;
+  background: linear-gradient(180deg, rgba(30, 32, 44, 0.88) 0%, rgba(15, 17, 26, 0.86) 100%);
+  border-bottom: 2px solid rgba(203, 213, 225, 0.42);
+  border-left: 2px solid rgba(203, 213, 225, 0.35);
+  border-right: 2px solid rgba(203, 213, 225, 0.35);
+  backdrop-filter: blur(16px);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 26px 100%);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* Floating translucent left & right vertical docks */
+.tf-dock {
+  background: linear-gradient(180deg, rgba(20, 22, 34, 0.62) 0%, rgba(10, 11, 18, 0.7) 100%);
+  border: 1px solid rgba(226, 232, 240, 0.18);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
+}
+
+/* Metallic chrome display title (Techfest centerpiece feel) */
+.tf-title-chrome {
+  background: linear-gradient(125deg, #f8fafc 0%, #94d2ff 24%, #e2e8f0 48%, #fcd34d 72%, #7be8ff 100%);
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 26px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 22px var(--tk-accent-glow));
+  animation: chromeShine 7s ease-in-out infinite;
+}
+
+.tf-scroll-line {
+  width: 1px;
+  height: 44px;
+  background: linear-gradient(180deg, rgba(248, 250, 252, 0.9), transparent);
+  transform-origin: top;
+  animation: scrollPulse 2.1s ease-in-out infinite;
+}
+
 .cyber-card {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(155deg, rgba(15, 23, 42, 0.84) 0%, rgba(5, 9, 20, 0.94) 100%);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: linear-gradient(160deg, rgba(18, 16, 30, 0.82) 0%, rgba(9, 8, 18, 0.9) 100%);
+  border: 1px solid rgba(226, 232, 240, 0.16);
   box-shadow:
-    0 20px 60px rgba(0, 0, 0, 0.6),
-    0 0 32px -12px var(--tk-accent-glow),
+    0 20px 55px rgba(0, 0, 0, 0.58),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(14px);
-  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 260ms ease, box-shadow 260ms ease;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease, box-shadow 240ms ease;
   animation: fadeInUp 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.cyber-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  height: 42%;
-  pointer-events: none;
-  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.05), transparent);
-  animation: scanSweep 6.5s ease-in-out infinite;
-}
-
 .cyber-card:hover {
-  transform: translate3d(0, -3px, 0);
-  border-color: rgba(0, 240, 255, 0.42);
+  transform: translate3d(0, -2px, 0);
+  border-color: rgba(123, 232, 255, 0.42);
   box-shadow:
-    0 26px 70px rgba(0, 0, 0, 0.68),
-    0 0 42px -6px var(--tk-accent-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    0 24px 66px rgba(0, 0, 0, 0.68),
+    0 0 36px -10px var(--tk-accent-glow);
 }
 
 .cyber-panel {
-  background: rgba(11, 17, 32, 0.78);
-  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(15, 13, 26, 0.78);
+  border: 1px solid rgba(226, 232, 240, 0.16);
   backdrop-filter: blur(12px);
 }
 
 .cyber-glow {
-  box-shadow: 0 0 36px var(--tk-accent-glow);
+  box-shadow: 0 0 34px var(--tk-accent-glow);
 }
 
 .cyber-text-glow {
-  text-shadow: 0 0 22px var(--tk-accent-glow), 0 0 44px rgba(139, 92, 246, 0.25);
+  text-shadow: 0 0 22px var(--tk-accent-glow), 0 4px 18px rgba(0, 0, 0, 0.75);
 }
 
 .cyber-divider {
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--tk-accent), #8b5cf6, var(--tk-accent), transparent);
-  background-size: 200% 100%;
-  animation: borderShimmer 4s linear infinite;
-  opacity: 0.7;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(226, 232, 240, 0.65), var(--tk-accent), rgba(226, 232, 240, 0.65), transparent);
 }
 
 .tabular-nums {
@@ -159,14 +203,14 @@ body {
 }
 
 .cyber-input {
-  background: rgba(2, 6, 23, 0.9);
-  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(7, 5, 14, 0.88);
+  border: 1px solid rgba(226, 232, 240, 0.24);
   color: #f8fafc;
   outline: none;
-  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .cyber-input:focus {
   border-color: var(--tk-accent);
-  box-shadow: 0 0 0 3px var(--tk-accent-glow), 0 0 24px -4px var(--tk-accent-glow);
+  box-shadow: 0 0 0 3px var(--tk-accent-glow);
 }
