@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { PinGate } from "@/components/tekron/PinGate";
 import { ConnectionPill } from "@/components/tekron/ConnectionPill";
 import { LeaderboardTable } from "@/components/tekron/LeaderboardTable";
-import { CyberHero3D } from "@/components/tekron/CyberHero3D";
+import { PixelGuideWidget } from "@/components/tekron/PixelGuideWidget";
 import { getBrowserSupabase } from "@/lib/tekron/supabase-browser";
 import type { PublicLeaderboardRow } from "@/lib/tekron/types";
 
@@ -73,11 +73,7 @@ export function GamePortalClient({ initialAuthenticated }: { initialAuthenticate
     return (
       <PinGate
         title="Throttle X"
-        subtitle="Best Lap • Total Race Time • Powertrain, chassis & kill-switch check"
-        accentClass="bg-orange-500 hover:bg-orange-400 text-slate-950"
-        accentHex="#ff6b00"
-        modelKind="circuit"
-        badgeText="TEKRON 3.0 • THROTTLE-X"
+        subtitle="Arena gate entry, live telemetry scoring & team tech spec terminal."
         onSuccess={() => setAuthed(true)}
       />
     );
@@ -99,27 +95,27 @@ export function GamePortalClient({ initialAuthenticated }: { initialAuthenticate
     setAuthed(false);
   }
 
+  const checkedInCount = rows.filter((r) => r.checked_in).length;
+  const passedCount = rows.filter((r) => r.inspection === "passed").length;
+
   return (
-    <div
-      className="cyber-bg min-h-screen text-slate-100"
-      style={{ "--tk-accent": "#ff6b00", "--tk-accent-glow": "rgba(255,107,0,0.24)" } as React.CSSProperties}
-    >
-      <header className="border-b border-orange-500/30 bg-slate-950/75 backdrop-blur-md px-6 py-4 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
+    <div className="tk-scanlines cyber-bg min-h-screen text-[#f5f2ff]">
+      <header className="border-b-2 border-purple-500/50 bg-[#0d0a24]/92 backdrop-blur-md px-6 py-4 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
         <div>
-          <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-orange-300">
-            TEKRON 3.0 &bull; THROTTLE-X ARENA
+          <div className="font-terminal text-[10px] uppercase tracking-[0.22em]" style={{ color: "#ff6b00" }}>
+            &gt; TEKRON 3.0 // ARENA: THROTTLE-X &lt;
           </div>
-          <h1 className="text-xl font-black tracking-tight text-white">Throttle X</h1>
+          <h1 className="font-pixel text-base sm:text-lg text-white mt-1">Throttle X</h1>
         </div>
         <div className="flex items-center gap-2">
           <ConnectionPill status={status} />
-          <button onClick={logout} className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono text-xs font-bold hover:bg-slate-800 transition">
+          <button onClick={logout} className="rounded border-2 border-slate-500/60 bg-slate-900/80 px-3 py-1.5 font-pixel text-[9px] text-slate-200 hover:bg-slate-800 cursor-pointer">
             LOCK
           </button>
         </div>
       </header>
 
-      <nav className="border-b border-slate-800/80 bg-slate-900/50 backdrop-blur px-6 flex gap-1 overflow-x-auto">
+      <nav className="border-b-2 border-purple-500/30 bg-[#09061a]/85 backdrop-blur px-6 flex gap-1 overflow-x-auto">
         {(["leaderboard", "scans", "specs"] as const).map((t) => (
           <button
             key={t}
@@ -127,39 +123,39 @@ export function GamePortalClient({ initialAuthenticated }: { initialAuthenticate
               setTab(t);
               if (t === "scans") loadLogs();
             }}
-            className={`px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider border-b-2 transition whitespace-nowrap ${
-              tab === t ? "border-[var(--tk-accent)] text-orange-300" : "border-transparent text-slate-400 hover:text-slate-200"
+            className={`px-4 py-3 font-terminal text-xs uppercase tracking-[0.16em] border-b-2 transition whitespace-nowrap cursor-pointer ${
+              tab === t ? "border-[#8b5cf6] text-cyan-300 bg-purple-950/35" : "border-transparent text-violet-300/70 hover:text-white"
             }`}
           >
-            {t === "leaderboard" ? "Live Leaderboard" : t === "scans" ? "Gate Scan Log" : "Tech Specs"}
+            {t === "leaderboard" ? "Leaderboard" : t === "scans" ? "Gate Scans" : "Tech Specs"}
           </button>
         ))}
       </nav>
 
-      <main className="mx-auto max-w-6xl p-6 space-y-6">
+      <main className="mx-auto max-w-6xl p-6 pb-24 space-y-6">
         {tab === "leaderboard" && (
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-5 items-start">
             <div className="lg:col-span-3">
               <LeaderboardTable eventSlug={EVENT_SLUG} rows={rows} />
             </div>
             <div className="lg:col-span-2 space-y-4">
-              <CyberHero3D
-                kind="circuit"
-                accent="#ff6b00"
-                secondary="#00f0ff"
-                label="3D CIRCUIT ELEVATION & PIT-ZONE VIEWER"
-                sublabel="GATE & SENSOR NODE ONLINE"
-                height={230}
-              />
-              <div className="cyber-card p-4 space-y-2 text-xs text-slate-300">
-                <div className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-orange-300">
-                  Active Endpoints
+              <div className="cyber-card p-5 space-y-3">
+                <div className="font-terminal text-[11px] uppercase tracking-[0.2em] text-cyan-300 border-b border-purple-500/35 pb-1.5">
+                  // ARENA_NODE.SYS
                 </div>
-                <div className="font-mono text-[11px] text-slate-400">
-                  SCAN: <span className="text-slate-200">POST /api/rfid/scan</span>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="rounded border border-purple-500/30 bg-[#09061a]/80 p-3">
+                    <div className="font-terminal text-[10px] text-purple-300">CHECKED IN</div>
+                    <div className="font-pixel text-lg text-emerald-300 mt-1">{String(checkedInCount).padStart(2, "0")}</div>
+                  </div>
+                  <div className="rounded border border-purple-500/30 bg-[#09061a]/80 p-3">
+                    <div className="font-terminal text-[10px] text-purple-300">INSPECTED</div>
+                    <div className="font-pixel text-lg text-cyan-300 mt-1">{String(passedCount).padStart(2, "0")}</div>
+                  </div>
                 </div>
-                <div className="font-mono text-[11px] text-slate-400">
-                  SENSOR: <span className="text-slate-200">POST /api/telemetry</span>
+                <div className="space-y-1.5 pt-2 border-t border-purple-500/25 font-terminal text-[11px] text-violet-200/85">
+                  <div>SCAN: <span className="text-white">POST /api/rfid/scan</span></div>
+                  <div>TELEMETRY: <span className="text-white">POST /api/telemetry</span></div>
                 </div>
               </div>
             </div>
@@ -169,7 +165,7 @@ export function GamePortalClient({ initialAuthenticated }: { initialAuthenticate
         {tab === "scans" && (
           <div className="cyber-card overflow-hidden">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-900/90 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400 border-b border-slate-800">
+              <thead className="bg-[#130d2e] font-terminal text-[11px] uppercase tracking-[0.16em] text-cyan-300 border-b border-purple-500/35">
                 <tr>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3">Team</th>
@@ -181,23 +177,23 @@ export function GamePortalClient({ initialAuthenticated }: { initialAuthenticate
               <tbody>
                 {logs.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center font-mono text-xs uppercase tracking-widest text-slate-500">
-                      No gate scans recorded yet.
+                    <td colSpan={5} className="px-4 py-8 text-center font-terminal text-xs uppercase tracking-[0.2em] text-violet-300/60">
+                      &gt; NO_SCANS_RECORDED_YET
                     </td>
                   </tr>
                 ) : (
                   logs.map((l) => (
-                    <tr key={l.id} className="border-t border-slate-800/70">
-                      <td className="px-4 py-2.5 font-mono text-xs font-bold">
+                    <tr key={l.id} className="border-t border-purple-500/20">
+                      <td className="px-4 py-2.5 font-terminal text-xs font-bold">
                         <span className={l.status === "OK" ? "text-emerald-300" : l.status === "UNREGISTERED" || l.status === "WRONG_EVENT" ? "text-red-400" : "text-amber-300"}>
                           {l.status}
                         </span>
                         {l.payload_mismatch && <span className="ml-2 text-red-400">(MISMATCH)</span>}
                       </td>
-                      <td className="px-4 py-2.5 text-xs font-medium">{l.details?.team_name ?? "—"}</td>
-                      <td className="px-4 py-2.5 font-mono text-xs text-slate-400">{l.uid}</td>
-                      <td className="px-4 py-2.5 font-mono text-xs text-slate-400">{l.device_id}</td>
-                      <td className="px-4 py-2.5 text-right font-mono text-xs text-slate-400">{new Date(l.created_at).toLocaleTimeString()}</td>
+                      <td className="px-4 py-2.5 text-xs">{l.details?.team_name ?? "—"}</td>
+                      <td className="px-4 py-2.5 font-terminal text-xs text-violet-300">{l.uid}</td>
+                      <td className="px-4 py-2.5 font-terminal text-xs text-violet-300">{l.device_id}</td>
+                      <td className="px-4 py-2.5 text-right font-terminal text-xs text-violet-300">{new Date(l.created_at).toLocaleTimeString()}</td>
                     </tr>
                   ))
                 )}
@@ -208,34 +204,40 @@ export function GamePortalClient({ initialAuthenticated }: { initialAuthenticate
 
         {tab === "specs" && (
           <div className="cyber-card p-6 space-y-4 max-w-xl">
-            <h2 className="text-lg font-black uppercase tracking-tight">Submit Team Spec Sheet</h2>
+            <h2 className="font-pixel text-sm text-white">TECH_SPECS.EXE</h2>
             <input
               value={teamCode}
               onChange={(e) => setTeamCode(e.target.value.toUpperCase())}
               placeholder="TEAM CODE (E.G. TK3-A4K2)"
-              className="cyber-input w-full rounded-lg px-3 py-2.5 text-sm font-mono"
+              className="cyber-input w-full rounded px-3 py-2.5 text-sm font-terminal"
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {SPEC_FIELDS.map((field) => (
                 <div key={field}>
-                  <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                  <label className="block font-terminal text-[10px] uppercase tracking-wider text-purple-300 mb-1">
                     {field.replace(/_/g, " ")}
                   </label>
                   <input
                     value={specValues[field] ?? ""}
                     onChange={(e) => setSpecValues((prev) => ({ ...prev, [field]: e.target.value }))}
-                    className="cyber-input w-full rounded-lg px-3 py-2 text-sm"
+                    className="cyber-input w-full rounded px-3 py-2 text-sm"
                   />
                 </div>
               ))}
             </div>
-            <button onClick={saveSpecs} className="rounded-lg px-5 py-2.5 font-mono text-xs font-black uppercase tracking-wider transition bg-orange-500 hover:bg-orange-400 text-slate-950">
-              Save Spec Sheet
+            <button onClick={saveSpecs} className="tk-explore-btn rounded px-5 py-2.5 font-pixel text-[10px] uppercase cursor-pointer">
+              SAVE SPECS
             </button>
-            {specNotice && <div className="font-mono text-xs text-orange-300">{specNotice}</div>}
+            {specNotice && <div className="font-terminal text-xs text-emerald-300">&gt; {specNotice}</div>}
           </div>
         )}
       </main>
+      <PixelGuideWidget
+        slides={[
+          "Throttle X arena terminal is active. Use Gate Scans to monitor RFID taps.",
+          "Submit team technical specs under the Tech Specs tab.",
+        ]}
+      />
     </div>
   );
 }
