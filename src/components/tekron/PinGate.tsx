@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, FormEvent } from "react";
-import { TekronIslandWorld3D } from "./TekronIslandWorld3D";
+import { PixelGuideWidget } from "./PixelGuideWidget";
 
 interface Props {
   title: string;
@@ -16,8 +16,6 @@ interface Props {
 export function PinGate({
   title,
   subtitle,
-  accentHex = "#8b5cf6",
-  badgeText = "SYSTEM_VERSION_3.0",
   onSuccess,
 }: Props) {
   const [pin, setPin] = useState("");
@@ -27,7 +25,7 @@ export function PinGate({
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!/^\d{6}$/.test(pin)) {
-      setError("ERR: PIN must be exactly 6 digits.");
+      setError("ERR: Enter a 6-digit PIN.");
       return;
     }
     setLoading(true);
@@ -40,97 +38,90 @@ export function PinGate({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error ?? "ACCESS DENIED: Invalid PIN or locked out.");
+        setError(data.error ?? "ACCESS DENIED.");
         return;
       }
       onSuccess();
     } catch {
-      setError("NETWORK_ERR: Please retry.");
+      setError("NETWORK ERROR. Retry.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div
-      className="tk-scanlines relative min-h-screen w-full overflow-hidden text-white flex flex-col justify-between"
-      style={{ "--tk-accent": accentHex, "--tk-accent-glow": `${accentHex}55` } as React.CSSProperties}
-    >
-      {/* Advanced 3D Floating-Island Archipelago World */}
-      <TekronIslandWorld3D accentHex={accentHex} />
+    <div className="tk-scanlines relative min-h-screen w-full overflow-hidden flex flex-col justify-between text-[#f5f2ff]">
+      {/* Exact tekronfest.com style layered pixel-art night sky + violet clouds */}
+      <div className="tk-pixel-sky" />
+      <div className="tk-pixel-sky-shade" />
 
-      {/* Official NST × ADYPU Co-Branding Pill */}
+      {/* Top NST × ADYPU Branding Pill */}
       <header className="relative z-20 flex justify-center pt-5 px-4">
-        <div className="tk-brand-pill rounded-full px-5 py-2 flex items-center gap-3 text-[11px] font-display font-bold tracking-[0.14em] text-slate-100">
-          <span>NEWTON SCHOOL OF TECH</span>
-          <span style={{ color: accentHex }} className="font-black">×</span>
+        <div className="tk-brand-pill rounded-full px-5 py-2 flex items-center gap-3 text-[10px] sm:text-xs font-display font-bold tracking-[0.14em] text-violet-50">
+          <span>NEWTON SCHOOL OF TECHNOLOGY</span>
+          <span className="text-purple-400 font-black">X</span>
           <span>ADYPU</span>
         </div>
       </header>
 
-      {/* Center Tekron 3.0 Hero + Terminal PIN Console */}
-      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-8 text-center">
-        <div className="font-terminal text-xs uppercase tracking-[0.26em] text-cyan-300/95">
-          &gt; {badgeText} &lt;<span className="tk-cursor" />
-        </div>
-
-        <h1 className="font-pixel mt-4 text-3xl sm:text-5xl tracking-wider leading-tight text-violet-50 cyber-text-glow">
-          TEKRON <span style={{ color: accentHex }}>3.0</span>
+      {/* Center Hero + Pixel Countdown + PIN Unlock Console */}
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-6 text-center">
+        <h1 className="font-pixel text-3xl sm:text-6xl tracking-wide leading-tight drop-shadow-[0_6px_0_#1e1040]">
+          <span className="text-[#f5f2ff]">TEKRON</span>{" "}
+          <span className="text-[#8b5cf6]">3.0</span>
         </h1>
 
-        <div className="font-display mt-3 text-lg sm:text-2xl font-bold uppercase tracking-[0.18em] text-white">
+        <div className="font-terminal mt-3 text-sm sm:text-base tracking-[0.22em] text-violet-100">
+          &gt; NEWTON SCHOOL OF TECHNOLOGY &lt;
+        </div>
+
+        <div className="mt-2 font-display text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-cyan-300">
           {title}
         </div>
-        <p className="mt-2 max-w-lg text-xs sm:text-sm text-violet-200/80">
+
+        {/* 4-box Tekron countdown frame */}
+        <div className="mt-5 inline-flex items-center gap-2 sm:gap-3 rounded-lg border-2 border-purple-500/60 bg-[#0d0a24]/85 px-3 py-2.5 shadow-[0_0_24px_rgba(123,63,228,0.4)]">
+          {[
+            { v: "00", l: "DAYS" },
+            { v: "00", l: "HRS" },
+            { v: "00", l: "MIN" },
+            { v: "00", l: "SEC" },
+          ].map((u) => (
+            <div key={u.l} className="tk-digit-box rounded px-2.5 sm:px-3 py-1.5 min-w-[46px] sm:min-w-[54px]">
+              <div className="font-pixel text-sm sm:text-base text-white">{u.v}</div>
+              <div className="font-terminal text-[9px] text-purple-300 mt-0.5">{u.l}</div>
+            </div>
+          ))}
+        </div>
+
+        <p className="mt-4 max-w-xl font-terminal text-xs sm:text-sm text-violet-100/85 leading-relaxed">
           {subtitle}
         </p>
 
+        {/* Terminal PIN Auth Console */}
         <form
           onSubmit={handleSubmit}
-          className="mt-7 w-full max-w-sm cyber-card p-6 space-y-4 text-left"
+          className="mt-5 w-full max-w-sm cyber-card p-5 space-y-3.5 text-left"
         >
-          <div className="flex items-center justify-between text-[10px] font-terminal uppercase tracking-[0.18em] text-cyan-300 border-b border-violet-500/25 pb-2">
-            <span>// PIN.AUTH_V3</span>
-            <span className="flex items-center gap-1.5 text-emerald-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              LOCKED
-            </span>
+          <div className="flex items-center justify-between text-[10px] font-terminal uppercase tracking-[0.18em] text-cyan-300 border-b border-purple-500/35 pb-1.5">
+            <span>// SYSTEM_AUTH_V3.0</span>
+            <span className="text-amber-300">6-DIGIT PIN</span>
           </div>
 
-          <div>
-            <label
-              htmlFor="tekron-pin"
-              className="block font-terminal text-[11px] uppercase tracking-[0.18em] text-violet-200/85"
-            >
-              &gt; INPUT_6_DIGIT_PIN:
-            </label>
-            <input
-              id="tekron-pin"
-              type="password"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              value={pin}
-              onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
-              placeholder="000000"
-              className="cyber-input mt-2 w-full rounded-lg px-4 py-3 text-center font-pixel text-lg sm:text-xl tracking-[0.45em]"
-            />
-            <div className="mt-3 flex justify-center gap-2">
-              {Array.from({ length: 6 }).map((_, idx) => (
-                <span
-                  key={idx}
-                  className="h-1.5 w-8 rounded-sm transition-all"
-                  style={{
-                    backgroundColor: idx < pin.length ? "#22d3ee" : "rgba(139,92,246,0.25)",
-                    boxShadow: idx < pin.length ? "0 0 10px #22d3ee" : "none",
-                  }}
-                />
-              ))}
-            </div>
-          </div>
+          <input
+            id="tekron-pin"
+            type="password"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            value={pin}
+            onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
+            placeholder="••••••"
+            className="cyber-input w-full rounded px-4 py-2.5 text-center font-pixel text-lg tracking-[0.45em]"
+          />
 
           {error && (
-            <div className="rounded border border-red-400/50 bg-red-950/60 px-3 py-2 font-terminal text-xs text-red-200">
+            <div className="rounded border border-red-400/60 bg-red-950/70 px-3 py-2 font-terminal text-xs text-red-200">
               {error}
             </div>
           )}
@@ -138,25 +129,27 @@ export function PinGate({
           <button
             type="submit"
             disabled={loading || pin.length !== 6}
-            className="tk-pixel-btn w-full rounded-md py-3 font-pixel text-[11px] uppercase tracking-wider disabled:opacity-45 cursor-pointer"
+            className="tk-explore-btn w-full rounded py-3 font-pixel text-xs uppercase tracking-widest disabled:opacity-50 cursor-pointer"
           >
-            {loading ? "VERIFYING..." : "INITIALIZE →"}
+            {loading ? "LOADING..." : "EXPLORE"}
           </button>
         </form>
       </main>
 
-      {/* Bottom RPG System Status Bar */}
-      <footer className="relative z-10 flex flex-wrap items-center justify-center gap-3 px-4 pb-5 text-[10px] font-terminal uppercase tracking-[0.18em] text-violet-200/75">
-        <span className="tk-brand-pill rounded px-3 py-1">
-          &gt; WELCOME_TO_TEKRON_3.0
-        </span>
-        <span className="tk-brand-pill rounded px-3 py-1 text-amber-300">
-          5 ARENAS • 8 NODES
-        </span>
-        <span className="tk-brand-pill rounded px-3 py-1 text-cyan-300">
-          // SYSTEM_VERSION_3.0
-        </span>
+      {/* Bottom status bar */}
+      <footer className="relative z-10 flex justify-center pb-4 px-4">
+        <div className="font-terminal text-[11px] tracking-[0.18em] text-violet-200/75">
+          &gt; WELCOME TO TEKRON 3.0<span className="tk-cursor" />
+        </div>
       </footer>
+
+      {/* Bottom-right pixel-art guide sprite + RPG dialogue box */}
+      <PixelGuideWidget
+        slides={[
+          `Welcome to ${title}! Enter your 6-digit access PIN to unlock this arena terminal.`,
+          "Use the EXPLORE button after typing your PIN to access live controls & scoreboards.",
+        ]}
+      />
     </div>
   );
 }

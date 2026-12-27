@@ -1,25 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --tk-bg: #09061a;
-  --tk-bg-2: #0d0a24;
-  --tk-surface: rgba(14, 10, 32, 0.86);
+  --tk-bg: #0d0a24;
+  --tk-bg-deep: #09061a;
   --tk-purple: #7b3fe4;
-  --tk-purple-bright: #a855f7;
+  --tk-purple-light: #a78bfa;
   --tk-cyan: #22d3ee;
   --tk-gold: #facc15;
-  --tk-text: #f3f0ff;
-  --tk-muted: #9d94bd;
-  --tk-accent: #8b5cf6;
-  --tk-accent-glow: rgba(139, 92, 246, 0.35);
+  --tk-text: #f5f2ff;
+  --tk-muted: #c4b5fd;
+  --tk-accent: #7b3fe4;
+  --tk-accent-glow: rgba(123, 63, 228, 0.55);
 }
 
 html,
 body {
   background-color: var(--tk-bg);
   color: var(--tk-text);
-  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-feature-settings: "tnum" on, "lnum" on;
+  font-family: var(--font-mono), "Share Tech Mono", monospace;
   overflow-x: hidden;
   scroll-behavior: smooth;
 }
@@ -36,9 +34,19 @@ body {
   font-family: var(--font-mono), "Share Tech Mono", monospace;
 }
 
-@keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 18px var(--tk-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
-  50% { box-shadow: 0 0 34px var(--tk-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+@keyframes cloudDrift {
+  0%, 100% { transform: scale(1.03) translateX(0px); }
+  50% { transform: scale(1.06) translateX(-14px); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+@keyframes floatBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
 }
 
 @keyframes blinkCursor {
@@ -46,48 +54,63 @@ body {
   50%, 100% { opacity: 0; }
 }
 
-@keyframes floatSlow {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-6px); }
-}
-
-@keyframes fadeInUp {
-  0% { opacity: 0; transform: translate3d(0, 14px, 0); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-/* Subtle CRT scanlines overlay (non-blocking, razor-sharp legibility) */
-.tk-scanlines {
-  position: relative;
-}
-
-.tk-scanlines::before {
+/* Pixel-art CRT scanlines */
+.tk-scanlines::after {
   content: "";
   position: fixed;
   inset: 0;
+  z-index: 50;
   pointer-events: none;
-  z-index: 40;
   background-image: repeating-linear-gradient(
     0deg,
-    rgba(255, 255, 255, 0.018) 0px,
-    rgba(255, 255, 255, 0.018) 1px,
+    rgba(0, 0, 0, 0.14) 0px,
+    rgba(0, 0, 0, 0.14) 1px,
     transparent 1px,
     transparent 3px
   );
+  opacity: 0.45;
 }
 
-/* Full-screen Tekron 3.0 deep-indigo nebula canvas backdrop */
+/* Full-screen pixel-art sky background (matches tekronfest.com) */
+.tk-pixel-sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #0d0a24;
+  background-image: url("/pixel-sky.jpg");
+  background-size: cover;
+  background-position: center bottom;
+  image-rendering: pixelated;
+  animation: cloudDrift 26s ease-in-out infinite;
+}
+
+.tk-pixel-sky-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 42%, rgba(13, 10, 36, 0.18) 0%, rgba(13, 10, 36, 0.62) 78%, rgba(9, 6, 26, 0.85) 100%);
+}
+
+/* Inner pages background */
 .cyber-bg {
   position: relative;
   min-height: 100vh;
-  background-color: var(--tk-bg);
-  background-image:
-    radial-gradient(circle at 20% 10%, rgba(123, 63, 228, 0.28) 0%, transparent 45%),
-    radial-gradient(circle at 82% 18%, rgba(34, 211, 238, 0.14) 0%, transparent 40%),
-    radial-gradient(circle at 50% 90%, rgba(91, 68, 120, 0.24) 0%, transparent 52%),
-    linear-gradient(rgba(139, 92, 246, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(139, 92, 246, 0.06) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+  background-color: #0d0a24;
+  background-image: url("/pixel-sky.jpg");
+  background-size: cover;
+  background-position: center bottom;
+  background-attachment: fixed;
+}
+
+.cyber-bg::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: rgba(11, 8, 30, 0.78);
 }
 
 .cyber-bg > * {
@@ -95,107 +118,108 @@ body {
   z-index: 1;
 }
 
-/* Terminal / RPG console card (sharp arcade-tech corners) */
-.cyber-card {
-  position: relative;
-  background: linear-gradient(165deg, rgba(20, 14, 42, 0.88) 0%, rgba(9, 6, 22, 0.94) 100%);
-  border: 1px solid rgba(139, 92, 246, 0.36);
+/* Tekron 2.0/3.0 solid electric-purple pixel button */
+.tk-explore-btn {
+  background-color: #7b3fe4;
+  color: #ffffff;
+  border: 3px solid #f5f2ff;
   box-shadow:
-    0 16px 48px rgba(0, 0, 0, 0.62),
-    0 0 26px -12px var(--tk-accent-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(12px);
+    0 0 0 3px #2e1065,
+    0 6px 0 0 #2e1065,
+    0 0 28px rgba(123, 63, 228, 0.65);
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.tk-explore-btn:hover:not(:disabled) {
+  background-color: #8b5cf6;
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 3px #2e1065,
+    0 8px 0 0 #2e1065,
+    0 0 38px rgba(139, 92, 246, 0.85);
+}
+
+.tk-explore-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    0 0 0 3px #2e1065,
+    0 2px 0 0 #2e1065,
+    0 0 20px rgba(123, 63, 228, 0.6);
+}
+
+/* Dark indigo terminal console card */
+.cyber-card {
+  background: rgba(15, 12, 30, 0.88);
+  border: 2px solid rgba(139, 92, 246, 0.55);
+  box-shadow:
+    0 0 26px rgba(123, 63, 228, 0.22),
+    inset 0 0 18px rgba(123, 63, 228, 0.08);
+  backdrop-filter: blur(8px);
   border-radius: 10px;
-  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
-  animation: fadeInUp 420ms ease both;
 }
 
 .cyber-card:hover {
-  transform: translate3d(0, -2px, 0);
-  border-color: rgba(34, 211, 238, 0.55);
-  box-shadow:
-    0 20px 54px rgba(0, 0, 0, 0.68),
-    0 0 32px -8px rgba(139, 92, 246, 0.48);
+  border-color: #22d3ee;
+  box-shadow: 0 0 30px rgba(34, 211, 238, 0.24);
 }
 
 .cyber-panel {
-  background: rgba(13, 10, 36, 0.82);
-  border: 1px solid rgba(139, 92, 246, 0.32);
-  backdrop-filter: blur(10px);
+  background: rgba(13, 10, 32, 0.86);
+  border: 2px solid rgba(139, 92, 246, 0.45);
+  backdrop-filter: blur(8px);
 }
 
-/* Pixel-bordered arcade primary button */
-.tk-pixel-btn {
-  background: linear-gradient(135deg, #7b3fe4 0%, #6d28d9 100%);
-  border: 2px solid #c4b5fd;
-  color: #ffffff;
-  box-shadow: 0 0 24px rgba(123, 63, 228, 0.55), 0 4px 0 #3b0764;
-  transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease;
-}
-
-.tk-pixel-btn:hover:not(:disabled) {
-  filter: brightness(1.12);
-  box-shadow: 0 0 34px rgba(168, 85, 247, 0.72), 0 4px 0 #3b0764;
-  transform: translateY(-1px);
-}
-
-.tk-pixel-btn:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: 0 0 18px rgba(123, 63, 228, 0.5), 0 1px 0 #3b0764;
+/* Countdown digit box matching tekronfest.com */
+.tk-digit-box {
+  background: rgba(15, 12, 28, 0.92);
+  border: 2px solid #8b5cf6;
+  box-shadow: 0 0 16px rgba(123, 63, 228, 0.48), inset 0 0 10px rgba(123, 63, 228, 0.22);
 }
 
 .tk-brand-pill {
-  background: rgba(13, 10, 36, 0.78);
-  border: 1px solid rgba(196, 181, 253, 0.32);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45), 0 0 20px rgba(123, 63, 228, 0.22);
+  background: rgba(15, 12, 32, 0.72);
+  border: 1px solid rgba(230, 223, 255, 0.35);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+
+.tk-dialogue-box {
+  background: rgba(15, 12, 28, 0.94);
+  border: 2px solid #a78bfa;
+  box-shadow: 0 0 24px rgba(123, 63, 228, 0.45), 0 6px 0 #1e1040;
 }
 
 .tk-cursor {
   display: inline-block;
   width: 8px;
   height: 1em;
-  background: var(--tk-cyan);
+  background: #22d3ee;
   margin-left: 4px;
   vertical-align: -2px;
   animation: blinkCursor 1s steps(1) infinite;
 }
 
 .tk-float {
-  animation: floatSlow 4.5s ease-in-out infinite;
+  animation: floatBob 4s ease-in-out infinite;
 }
 
 .cyber-divider {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--tk-cyan), var(--tk-purple-bright), var(--tk-cyan), transparent);
-  opacity: 0.75;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #22d3ee, #8b5cf6, #22d3ee, transparent);
 }
 
-.cyber-text-glow {
-  text-shadow: 0 0 18px rgba(139, 92, 246, 0.55), 0 0 38px rgba(34, 211, 238, 0.25);
+.cyber-input {
+  background: rgba(9, 6, 22, 0.95);
+  border: 2px solid #7b3fe4;
+  color: #f5f2ff;
+  outline: none;
+}
+
+.cyber-input:focus {
+  border-color: #22d3ee;
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.38);
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
-}
-
-.cyber-input {
-  background: rgba(6, 4, 16, 0.92);
-  border: 1px solid rgba(139, 92, 246, 0.45);
-  color: #f3f0ff;
-  outline: none;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
-}
-
-.cyber-input:focus {
-  border-color: var(--tk-cyan);
-  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.25), 0 0 20px rgba(123, 63, 228, 0.35);
-}
-
-.tk-world-container {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: radial-gradient(circle at 50% 45%, #1c1244 0%, #0d0a24 52%, #070514 100%);
 }
