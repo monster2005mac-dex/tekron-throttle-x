@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, FormEvent } from "react";
+import { TekronWorld3D } from "./TekronWorld3D";
 
 interface Props {
   title: string;
@@ -57,12 +58,8 @@ export function PinGate({
       className="relative min-h-screen w-full overflow-hidden text-white flex flex-col"
       style={{ "--tk-accent": accentHex, "--tk-accent-glow": `${accentHex}55` } as React.CSSProperties}
     >
-      {/* Full-bleed Techfest-style atmospheric hero background */}
-      <div className="tf-hero-backdrop">
-        <img src="/hero-bg.jpg" alt="Tekron 3.0 Arena" className="tf-hero-img" />
-        <div className="tf-hero-vignette" />
-        <div className="tf-ambient-orb" style={{ top: "18%", left: "34%" }} />
-      </div>
+      {/* Full-bleed interactive Three.js 3D Tekron World */}
+      <TekronWorld3D accentHex={accentHex} secondaryHex="#f59e0b" />
 
       {/* Top chamfered HUD navigation bar */}
       <header className="relative z-20 flex items-start justify-between px-4 sm:px-8 pt-0">
