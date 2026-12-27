@@ -23,10 +23,10 @@ export function LeaderboardTable({ eventSlug, rows, compact = false }: Props) {
   };
 
   return (
-    <div className="cyber-card overflow-hidden">
+    <div className="mc-panel overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="bg-[#130d2e] font-terminal text-[11px] uppercase tracking-[0.16em] text-cyan-300 border-b border-violet-500/35">
+          <thead className="bg-[#1b1d23] font-terminal text-[11px] uppercase tracking-[0.16em] text-lime-300 border-b-2 border-[#0e0f14]">
             <tr>
               <th className="px-3 py-2.5 w-14">#</th>
               <th className="px-3 py-2.5">Squad</th>

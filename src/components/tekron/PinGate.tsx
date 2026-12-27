@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, FormEvent } from "react";
+import { MinecraftWorld3D, type MinecraftBiome } from "./MinecraftWorld3D";
 import { PixelGuideWidget } from "./PixelGuideWidget";
-import { TekronCard3D } from "./TekronCard3D";
-import { TekronCoreScene3D, type DioramaKind } from "./TekronCoreScene3D";
 
 interface Props {
   title: string;
@@ -18,15 +17,16 @@ interface Props {
 export function PinGate({
   title,
   subtitle,
-  accentHex = "#22d3ee",
+  accentHex = "#55a630",
   modelKind = "hub",
   onSuccess,
 }: Props) {
-  const dioramaKind: DioramaKind =
-    modelKind === "nfc" ? "nfc" : modelKind === "trophy" ? "trophy" : modelKind === "hub" || modelKind === "core" ? "hub" : "arena";
   const [pin, setPin] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const biome: MinecraftBiome =
+    modelKind === "nfc" ? "nfc" : modelKind === "trophy" ? "trophy" : modelKind === "hub" || modelKind === "core" ? "hub" : "arena";
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -56,115 +56,92 @@ export function PinGate({
   }
 
   return (
-    <div className="tk-scanlines relative min-h-screen w-full overflow-hidden flex flex-col justify-between text-[#f5f2ff]">
-      {/* Exact tekronfest.com style layered pixel-art night sky + violet clouds */}
-      <div className="tk-pixel-sky" />
-      <div className="tk-pixel-sky-shade" />
+    <div className="relative min-h-screen w-full overflow-hidden flex flex-col justify-between text-white">
+      {/* Live Fullscreen 3D Minecraft Voxel Island World */}
+      <MinecraftWorld3D biome={biome} accentHex={accentHex} fullscreen />
 
-      {/* Top NST × ADYPU Branding Pill */}
+      {/* Top Co-Branding Stone Bar */}
       <header className="relative z-20 flex justify-center pt-5 px-4">
-        <div className="tk-brand-pill rounded-full px-5 py-2 flex items-center gap-3 text-[10px] sm:text-xs font-display font-bold tracking-[0.14em] text-violet-50">
-          <span>NEWTON SCHOOL OF TECHNOLOGY</span>
-          <span className="text-purple-400 font-black">X</span>
+        <div className="tk-brand-pill px-5 py-2 flex items-center gap-3 text-[10px] sm:text-xs font-pixel text-slate-100">
+          <span>NST</span>
+          <span className="text-lime-400">×</span>
           <span>ADYPU</span>
+          <span className="text-amber-300 hidden sm:inline">• TEKRON 3.0</span>
         </div>
       </header>
 
-      {/* Center Hero + Real 3D Diorama + 3D Tilt PIN Console */}
-      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-6 text-center tk-perspective">
+      {/* Center Minecraft World Launcher */}
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-8 text-center">
         <h1 className="font-pixel text-3xl sm:text-6xl tracking-wide leading-tight tk-title-3d">
-          <span className="text-[#f5f2ff]">TEKRON</span>{" "}
-          <span className="text-[#8b5cf6]">3.0</span>
+          TEKRON <span className="text-lime-400">3.0</span>
         </h1>
-
-        <div className="font-terminal mt-3 text-sm sm:text-base tracking-[0.22em] text-violet-100">
-          &gt; NEWTON SCHOOL OF TECHNOLOGY &lt;
+        <div className="mt-3 font-pixel text-[10px] sm:text-xs uppercase tracking-widest text-amber-300 drop-shadow-[2px_2px_0_#000]">
+          {title} — VOXEL EDITION
         </div>
-
-        <div className="mt-2 font-display text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-cyan-300">
-          {title}
-        </div>
-
-        {/* 4-box Tekron countdown frame with 3D tilt */}
-        <TekronCard3D intensity={10} className="mt-5 inline-flex items-center gap-2 sm:gap-3 px-3 py-2.5 !rounded-lg">
-          {[
-            { v: "00", l: "DAYS" },
-            { v: "00", l: "HRS" },
-            { v: "00", l: "MIN" },
-            { v: "00", l: "SEC" },
-          ].map((u) => (
-            <div key={u.l} className="tk-digit-box rounded px-2.5 sm:px-3 py-1.5 min-w-[46px] sm:min-w-[54px]">
-              <div className="font-pixel text-sm sm:text-base text-white">{u.v}</div>
-              <div className="font-terminal text-[9px] text-purple-300 mt-0.5">{u.l}</div>
-            </div>
-          ))}
-        </TekronCard3D>
-
-        <p className="mt-4 max-w-xl font-terminal text-xs sm:text-sm text-violet-100/85 leading-relaxed">
+        <p className="mt-2 max-w-lg font-terminal text-sm text-slate-100 drop-shadow-[1px_1px_0_#000]">
           {subtitle}
         </p>
 
-        {/* Side-by-side 3D Floating Island Diorama + 3D Tilt Terminal PIN Console */}
-        <div className="mt-6 w-full max-w-3xl grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
-          <div className="hidden md:block">
-            <TekronCoreScene3D
-              kind={dioramaKind}
-              accentHex={accentHex}
-              label={`${title.toUpperCase().slice(0, 14)}.3D`}
-              sublabel="DRAG TO ORBIT"
-              height={215}
-            />
+        {/* Beveled Stone PIN Unlock Panel */}
+        <form
+          onSubmit={handleSubmit}
+          className="mt-7 w-full max-w-sm mc-panel p-6 space-y-4 text-left"
+        >
+          <div className="flex items-center justify-between font-pixel text-[9px] text-lime-300 border-b-2 border-[#121318] pb-2">
+            <span>SERVER LOGIN</span>
+            <span className="text-amber-300">LVL 3.0</span>
           </div>
 
-          <TekronCard3D intensity={9} className="w-full p-5 text-left">
-            <form onSubmit={handleSubmit} className="space-y-3.5">
-              <div className="flex items-center justify-between text-[10px] font-terminal uppercase tracking-[0.18em] text-cyan-300 border-b border-purple-500/35 pb-1.5">
-                <span>// SYSTEM_AUTH_V3.0</span>
-                <span className="text-amber-300">6-DIGIT PIN</span>
-              </div>
-
-              <input
-                id="tekron-pin"
-                type="password"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                value={pin}
-                onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                placeholder="••••••"
-                className="cyber-input w-full rounded px-4 py-2.5 text-center font-pixel text-lg tracking-[0.45em]"
+          <div>
+            <label htmlFor="tekron-pin" className="block font-terminal text-xs uppercase text-slate-200 mb-1.5">
+              &gt; ENTER 6-DIGIT ACCESS PIN:
+            </label>
+            <input
+              id="tekron-pin"
+              type="password"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={pin}
+              onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              placeholder="••••••"
+              className="cyber-input w-full px-4 py-3 text-center font-pixel text-lg tracking-[0.45em]"
+            />
+            <div className="mt-3 h-2.5 w-full mc-xp-track overflow-hidden">
+              <div
+                className="h-full mc-xp-fill transition-all duration-150"
+                style={{ width: `${(pin.length / 6) * 100}%` }}
               />
+            </div>
+          </div>
 
-              {error && (
-                <div className="rounded border border-red-400/60 bg-red-950/70 px-3 py-2 font-terminal text-xs text-red-200">
-                  {error}
-                </div>
-              )}
+          {error && (
+            <div className="border-2 border-red-500 bg-red-950/90 px-3 py-2 font-terminal text-xs text-red-200">
+              {error}
+            </div>
+          )}
 
-              <button
-                type="submit"
-                disabled={loading || pin.length !== 6}
-                className="tk-explore-btn w-full rounded py-3 font-pixel text-xs uppercase tracking-widest disabled:opacity-50 cursor-pointer"
-              >
-                {loading ? "LOADING..." : "EXPLORE"}
-              </button>
-            </form>
-          </TekronCard3D>
-        </div>
+          <button
+            type="submit"
+            disabled={loading || pin.length !== 6}
+            className="tk-explore-btn w-full py-3.5 font-pixel text-xs uppercase tracking-widest disabled:opacity-50 cursor-pointer"
+          >
+            {loading ? "SPAWNING..." : "ENTER WORLD"}
+          </button>
+        </form>
       </main>
 
-      {/* Bottom status bar */}
-      <footer className="relative z-10 flex justify-center pb-4 px-4">
-        <div className="font-terminal text-[11px] tracking-[0.18em] text-violet-200/75">
-          &gt; WELCOME TO TEKRON 3.0<span className="tk-cursor" />
+      {/* Bottom Minecraft Status */}
+      <footer className="relative z-10 flex justify-center pb-5 px-4">
+        <div className="tk-brand-pill px-4 py-1.5 font-terminal text-xs text-lime-300">
+          ● REALTIME SERVER ONLINE • 8 LINKED WORLDS
         </div>
       </footer>
 
-      {/* Bottom-right pixel-art guide sprite + RPG dialogue box */}
       <PixelGuideWidget
         slides={[
-          `Welcome to ${title}! Enter your 6-digit access PIN to unlock this arena terminal.`,
-          "Use the EXPLORE button after typing your PIN to access live controls & scoreboards.",
+          `Welcome to ${title}! Enter your 6-digit PIN and hit ENTER WORLD.`,
+          "Every arena is a live 3D voxel island linked via the [M] World Map!",
         ]}
       />
     </div>

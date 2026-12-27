@@ -1,23 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  --tk-bg: #0d0a24;
-  --tk-bg-deep: #09061a;
-  --tk-purple: #7b3fe4;
-  --tk-purple-light: #a78bfa;
-  --tk-cyan: #22d3ee;
+  --tk-bg: #181a1f;
+  --tk-stone: #3a3d45;
+  --tk-stone-dark: #25272e;
+  --tk-grass: #55a630;
+  --tk-grass-top: #70c945;
+  --tk-grass-dark: #2f6b1e;
+  --tk-dirt: #866043;
+  --tk-diamond: #38e8ff;
   --tk-gold: #facc15;
-  --tk-text: #f5f2ff;
-  --tk-muted: #c4b5fd;
-  --tk-accent: #7b3fe4;
-  --tk-accent-glow: rgba(123, 63, 228, 0.55);
+  --tk-xp: #84cc16;
+  --tk-accent: #55a630;
+  --tk-accent-glow: rgba(85, 166, 48, 0.35);
 }
 
 html,
 body {
   background-color: var(--tk-bg);
-  color: var(--tk-text);
-  font-family: var(--font-mono), "Share Tech Mono", monospace;
+  color: #f8fafc;
+  font-family: var(--font-mono), ui-monospace, monospace;
   overflow-x: hidden;
   scroll-behavior: smooth;
 }
@@ -34,83 +36,17 @@ body {
   font-family: var(--font-mono), "Share Tech Mono", monospace;
 }
 
-@keyframes cloudDrift {
-  0%, 100% { transform: scale(1.03) translateX(0px); }
-  50% { transform: scale(1.06) translateX(-14px); }
-}
-
-@keyframes twinkle {
-  0%, 100% { opacity: 0.3; }
-  50% { opacity: 1; }
-}
-
-@keyframes floatBob {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-7px); }
-}
-
-@keyframes blinkCursor {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
-}
-
-/* Pixel-art CRT scanlines */
-.tk-scanlines::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  pointer-events: none;
-  background-image: repeating-linear-gradient(
-    0deg,
-    rgba(0, 0, 0, 0.14) 0px,
-    rgba(0, 0, 0, 0.14) 1px,
-    transparent 1px,
-    transparent 3px
-  );
-  opacity: 0.45;
-}
-
-/* Full-screen pixel-art sky background (matches tekronfest.com) */
-.tk-pixel-sky {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-color: #0d0a24;
-  background-image: url("/pixel-sky.jpg");
-  background-size: cover;
-  background-position: center bottom;
-  image-rendering: pixelated;
-  animation: cloudDrift 26s ease-in-out infinite;
-}
-
-.tk-pixel-sky-shade {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: radial-gradient(circle at 50% 42%, rgba(13, 10, 36, 0.18) 0%, rgba(13, 10, 36, 0.62) 78%, rgba(9, 6, 26, 0.85) 100%);
-}
-
-/* Inner pages background */
+/* Minecraft subtle pixel-stone repeating background for inner pages */
 .cyber-bg {
   position: relative;
   min-height: 100vh;
-  background-color: #0d0a24;
-  background-image: url("/pixel-sky.jpg");
-  background-size: cover;
-  background-position: center bottom;
-  background-attachment: fixed;
-}
-
-.cyber-bg::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: rgba(11, 8, 30, 0.78);
+  background-color: #1c1e24;
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.25) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.25) 1px, transparent 1px),
+    radial-gradient(circle at 20% 0%, rgba(85, 166, 48, 0.14), transparent 45%),
+    radial-gradient(circle at 80% 10%, rgba(56, 232, 255, 0.1), transparent 42%);
+  background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%;
 }
 
 .cyber-bg > * {
@@ -118,136 +54,176 @@ body {
   z-index: 1;
 }
 
-/* Tekron 2.0/3.0 solid electric-purple pixel button */
-.tk-explore-btn {
-  background-color: #7b3fe4;
-  color: #ffffff;
-  border: 3px solid #f5f2ff;
+/* Classic Minecraft beveled stone inventory panel */
+.mc-panel,
+.cyber-card {
+  background: linear-gradient(180deg, #2d3038 0%, #202229 100%);
+  border-top: 3px solid #595e6b;
+  border-left: 3px solid #595e6b;
+  border-right: 3px solid #121318;
+  border-bottom: 3px solid #121318;
   box-shadow:
-    0 0 0 3px #2e1065,
-    0 6px 0 0 #2e1065,
-    0 0 28px rgba(123, 63, 228, 0.65);
-  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+    0 0 0 2px #090a0d,
+    0 12px 28px rgba(0, 0, 0, 0.55);
+  border-radius: 2px;
+  transition: transform 140ms ease, border-color 140ms ease;
+}
+
+.cyber-card:hover {
+  border-top-color: #70c945;
+  border-left-color: #70c945;
+}
+
+.cyber-panel {
+  background: #23252c;
+  border-top: 2px solid #525763;
+  border-left: 2px solid #525763;
+  border-right: 2px solid #121318;
+  border-bottom: 2px solid #121318;
+  box-shadow: 0 0 0 2px #0a0b0e;
+}
+
+/* Grass-green Minecraft primary button ("PLAY" / "EXPLORE") */
+.tk-explore-btn {
+  background: linear-gradient(180deg, #70c945 0%, #55a630 62%, #448926 100%);
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #1f4b10;
+  border-top: 3px solid #a6eb7a;
+  border-left: 3px solid #a6eb7a;
+  border-right: 3px solid #2b5f16;
+  border-bottom: 3px solid #2b5f16;
+  box-shadow: 0 0 0 2px #0c1808, 0 5px 0 0 #1e4210;
+  border-radius: 0px;
+  transition: transform 100ms ease, filter 100ms ease, box-shadow 100ms ease;
 }
 
 .tk-explore-btn:hover:not(:disabled) {
-  background-color: #8b5cf6;
-  transform: translateY(-2px);
-  box-shadow:
-    0 0 0 3px #2e1065,
-    0 8px 0 0 #2e1065,
-    0 0 38px rgba(139, 92, 246, 0.85);
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 2px #0c1808, 0 6px 0 0 #1e4210;
 }
 
 .tk-explore-btn:active:not(:disabled) {
   transform: translateY(3px);
-  box-shadow:
-    0 0 0 3px #2e1065,
-    0 2px 0 0 #2e1065,
-    0 0 20px rgba(123, 63, 228, 0.6);
+  box-shadow: 0 0 0 2px #0c1808, 0 1px 0 0 #1e4210;
 }
 
-/* Dark indigo terminal console card with real 3D bevel & shadow */
-.cyber-card {
-  background: linear-gradient(160deg, rgba(26, 18, 54, 0.9) 0%, rgba(12, 9, 26, 0.95) 100%);
-  border: 2px solid rgba(139, 92, 246, 0.55);
-  box-shadow:
-    0 18px 40px -10px rgba(0, 0, 0, 0.72),
-    0 6px 0 0 rgba(30, 16, 64, 0.85),
-    0 0 28px rgba(123, 63, 228, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    inset 0 0 20px rgba(123, 63, 228, 0.1);
-  backdrop-filter: blur(10px);
-  border-radius: 12px;
-  transform-style: preserve-3d;
-  transition: border-color 180ms ease, box-shadow 180ms ease, transform 200ms ease;
+/* Stone Minecraft secondary button */
+.mc-stone-btn {
+  background: linear-gradient(180deg, #525663 0%, #3d404a 100%);
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #121318;
+  border-top: 2px solid #7d8294;
+  border-left: 2px solid #7d8294;
+  border-right: 2px solid #1c1d22;
+  border-bottom: 2px solid #1c1d22;
+  box-shadow: 0 0 0 2px #090a0d;
+  border-radius: 0px;
 }
 
-.cyber-card:hover {
-  border-color: #22d3ee;
-  box-shadow:
-    0 24px 50px -12px rgba(0, 0, 0, 0.82),
-    0 8px 0 0 rgba(22, 12, 52, 0.9),
-    0 0 36px rgba(34, 211, 238, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+.mc-stone-btn:hover {
+  filter: brightness(1.12);
+}
+
+/* Minecraft inventory slot (used in hotbar & stats) */
+.mc-slot {
+  background: #17181d;
+  border-top: 2px solid #090a0d;
+  border-left: 2px solid #090a0d;
+  border-right: 2px solid #4e525e;
+  border-bottom: 2px solid #4e525e;
+}
+
+.mc-slot-active {
+  background: #2e3340;
+  border: 3px solid #f8fafc;
+  box-shadow: 0 0 0 2px #090a0d, 0 0 14px rgba(132, 204, 22, 0.55);
+}
+
+/* Minecraft XP bar */
+.mc-xp-track {
+  background: #101410;
+  border: 2px solid #090a0d;
+  box-shadow: inset 0 1px 0 #2e3a2e;
+}
+
+.mc-xp-fill {
+  background: linear-gradient(180deg, #a3e635 0%, #65a30d 100%);
+}
+
+/* Extruded Minecraft title text */
+.tk-title-3d {
+  color: #f8fafc;
+  text-shadow:
+    0 2px 0 #3f4450,
+    0 4px 0 #2c2f38,
+    0 6px 0 #1a1c22,
+    0 8px 0 #0c0d11,
+    0 14px 24px rgba(0, 0, 0, 0.78);
+}
+
+.tk-brand-pill {
+  background: rgba(24, 26, 33, 0.88);
+  border-top: 2px solid #595e6b;
+  border-left: 2px solid #595e6b;
+  border-right: 2px solid #121318;
+  border-bottom: 2px solid #121318;
+  box-shadow: 0 0 0 2px #090a0d;
+}
+
+.tk-digit-box {
+  background: #14161b;
+  border-top: 2px solid #0a0b0e;
+  border-left: 2px solid #0a0b0e;
+  border-right: 2px solid #4e525e;
+  border-bottom: 2px solid #4e525e;
+}
+
+.tk-dialogue-box {
+  background: #23252c;
+  border-top: 3px solid #6b7280;
+  border-left: 3px solid #6b7280;
+  border-right: 3px solid #111216;
+  border-bottom: 3px solid #111216;
+  box-shadow: 0 0 0 2px #090a0d, 0 8px 20px rgba(0, 0, 0, 0.65);
+}
+
+.cyber-input {
+  background: #0e1014;
+  border-top: 2px solid #050608;
+  border-left: 2px solid #050608;
+  border-right: 2px solid #525763;
+  border-bottom: 2px solid #525763;
+  color: #f8fafc;
+  outline: none;
+  border-radius: 0px;
+}
+
+.cyber-input:focus {
+  border-color: #70c945;
+  box-shadow: 0 0 0 2px rgba(112, 201, 69, 0.35);
+}
+
+.cyber-divider {
+  height: 4px;
+  background: repeating-linear-gradient(90deg, #55a630 0 12px, #866043 12px 24px, #7f7f7f 24px 36px);
+  border-top: 1px solid #121318;
+  border-bottom: 1px solid #121318;
+}
+
+.tk-perspective {
+  perspective: 1100px;
 }
 
 .tk-card-3d {
   will-change: transform;
 }
 
-.tk-perspective {
-  perspective: 1200px;
-}
-
-.tk-title-3d {
-  text-shadow:
-    0 1px 0 #4c1d95,
-    0 2px 0 #3b0764,
-    0 3px 0 #2e1065,
-    0 4px 0 #1e1040,
-    0 5px 0 #130a2b,
-    0 12px 28px rgba(0, 0, 0, 0.85),
-    0 0 32px rgba(139, 92, 246, 0.65);
-}
-
-.cyber-panel {
-  background: rgba(13, 10, 32, 0.86);
-  border: 2px solid rgba(139, 92, 246, 0.45);
-  backdrop-filter: blur(8px);
-}
-
-/* Countdown digit box matching tekronfest.com */
-.tk-digit-box {
-  background: rgba(15, 12, 28, 0.92);
-  border: 2px solid #8b5cf6;
-  box-shadow: 0 0 16px rgba(123, 63, 228, 0.48), inset 0 0 10px rgba(123, 63, 228, 0.22);
-}
-
-.tk-brand-pill {
-  background: rgba(15, 12, 32, 0.72);
-  border: 1px solid rgba(230, 223, 255, 0.35);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
-}
-
-.tk-dialogue-box {
-  background: rgba(15, 12, 28, 0.94);
-  border: 2px solid #a78bfa;
-  box-shadow: 0 0 24px rgba(123, 63, 228, 0.45), 0 6px 0 #1e1040;
-}
-
-.tk-cursor {
-  display: inline-block;
-  width: 8px;
-  height: 1em;
-  background: #22d3ee;
-  margin-left: 4px;
-  vertical-align: -2px;
-  animation: blinkCursor 1s steps(1) infinite;
-}
-
-.tk-float {
-  animation: floatBob 4s ease-in-out infinite;
-}
-
-.cyber-divider {
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #22d3ee, #8b5cf6, #22d3ee, transparent);
-}
-
-.cyber-input {
-  background: rgba(9, 6, 22, 0.95);
-  border: 2px solid #7b3fe4;
-  color: #f5f2ff;
-  outline: none;
-}
-
-.cyber-input:focus {
-  border-color: #22d3ee;
-  box-shadow: 0 0 18px rgba(34, 211, 238, 0.38);
-}
-
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Remove old CRT scanlines in Minecraft mode */
+.tk-scanlines::after {
+  content: none;
 }

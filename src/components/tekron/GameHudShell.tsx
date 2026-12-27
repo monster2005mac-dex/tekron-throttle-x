@@ -15,14 +15,14 @@ interface Props {
 }
 
 /**
- * Persistent RPG Game-HUD shell linking every page/tab across Tekron 3.0.
- * Features top HUD bar, bottom numbered action hotbar, and [M] World Map overlay.
+ * Minecraft-inspired Game HUD Shell linking every page/tab across Tekron 3.0.
+ * Features top HUD bar with green XP bar, bottom square Inventory Hotbar, and [M] Biome Map.
  */
 export function GameHudShell({
   siteName,
   subtitle,
-  accentHex = "#8b5cf6",
-  badge = "SYSTEM_VERSION_3.0",
+  accentHex = "#70c945",
+  badge = "TEKRON 3.0",
   hotbar,
   headerRight,
   children,
@@ -58,56 +58,60 @@ export function GameHudShell({
 
   return (
     <div
-      className="tk-scanlines cyber-bg min-h-screen text-[#f5f2ff] flex flex-col"
-      style={{ "--tk-accent": accentHex, "--tk-accent-glow": `${accentHex}55` } as React.CSSProperties}
+      className="cyber-bg min-h-screen text-white flex flex-col"
+      style={{ "--tk-accent": accentHex } as React.CSSProperties}
     >
-      {/* Top Game HUD Status Bar */}
-      <header className="sticky top-0 z-30 border-b-2 border-purple-500/50 bg-[#0d0a24]/92 backdrop-blur-md px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      {/* Top Minecraft Stone HUD Bar */}
+      <header className="sticky top-0 z-30 border-b-4 border-[#0e0f14] bg-[#25272f]/95 backdrop-blur-sm px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => setMapOpen(true)}
-            className="tk-explore-btn rounded px-2.5 py-1.5 font-pixel text-[9px] uppercase cursor-pointer"
-            title="Open World Map (M)"
+            className="mc-stone-btn px-3 py-2 font-pixel text-[9px] uppercase cursor-pointer text-amber-300"
+            title="Open Biome World Map (M)"
           >
             [M] MAP
           </button>
           <div>
-            <div className="font-terminal text-[10px] uppercase tracking-[0.2em]" style={{ color: accentHex }}>
-              &gt; {badge} &lt;
+            <div className="font-terminal text-[10px] uppercase tracking-[0.18em]" style={{ color: accentHex }}>
+              {badge}
             </div>
-            <h1 className="font-pixel text-xs sm:text-base text-white mt-0.5 leading-tight">
+            <h1 className="font-pixel text-xs sm:text-sm text-white leading-tight drop-shadow-[2px_2px_0_#000]">
               {siteName}
             </h1>
           </div>
         </div>
 
-        <div className="hidden lg:flex items-center gap-3 tk-brand-pill rounded-full px-4 py-1 font-terminal text-[11px] text-violet-200">
-          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span>{subtitle}</span>
+        {/* Classic Minecraft XP Level Bar */}
+        <div className="hidden lg:flex flex-col items-center gap-1 min-w-[240px]">
+          <div className="flex items-center justify-between w-full font-pixel text-[8px] text-lime-300">
+            <span>LVL 3.0</span>
+            <span className="text-slate-300 truncate max-w-[170px]">{subtitle}</span>
+          </div>
+          <div className="h-2.5 w-full mc-xp-track overflow-hidden">
+            <div className="h-full mc-xp-fill w-[82%]" />
+          </div>
         </div>
 
         <div className="flex items-center gap-2">{headerRight}</div>
       </header>
 
-      {/* Main Game Viewport */}
+      {/* Main Voxel Viewport */}
       <div className="flex-1 pb-24">{children}</div>
 
-      {/* Bottom RPG Action Hotbar (links every page/tab cleanly) */}
+      {/* Bottom Minecraft Inventory Hotbar */}
       <nav
-        aria-label="Game Hotbar Navigation"
-        className="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 max-w-[96vw] overflow-x-auto rounded-xl border-2 border-purple-400/60 bg-[#0b0720]/94 backdrop-blur-md px-2 py-2 shadow-[0_10px_34px_rgba(0,0,0,0.75),0_0_24px_rgba(123,63,228,0.4)] flex items-center gap-1.5"
+        aria-label="Minecraft Inventory Hotbar"
+        className="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 max-w-[96vw] overflow-x-auto mc-panel px-2 py-2 flex items-center gap-1.5"
       >
         {hotbar.map((item, idx) => {
           const inner = (
             <div
-              className={`rounded-lg px-2.5 sm:px-3.5 py-2 flex items-center gap-2 transition whitespace-nowrap cursor-pointer border ${
-                item.active
-                  ? "bg-purple-700/80 border-cyan-300 text-white shadow-[0_0_16px_rgba(34,211,238,0.35)]"
-                  : "bg-[#130d2e]/80 border-purple-500/30 text-violet-200 hover:border-purple-300 hover:text-white"
+              className={`px-2.5 sm:px-3 py-2 flex items-center gap-2 transition whitespace-nowrap cursor-pointer ${
+                item.active ? "mc-slot-active text-white" : "mc-slot text-slate-300 hover:text-white"
               }`}
             >
-              <span className="font-pixel text-[8px] text-cyan-300 hidden sm:inline">[{idx + 1}]</span>
+              <span className="font-pixel text-[8px] text-slate-400 hidden sm:inline">{idx + 1}</span>
               <span className="text-sm" style={{ color: item.color }}>{item.icon}</span>
               <span className="font-pixel text-[8px] sm:text-[9px] uppercase">{item.label}</span>
             </div>
@@ -129,14 +133,13 @@ export function GameHudShell({
         <button
           type="button"
           onClick={() => setMapOpen(true)}
-          className="rounded-lg px-2.5 sm:px-3 py-2 flex items-center gap-1.5 bg-[#09061a] border border-amber-400/60 text-amber-300 hover:bg-amber-950/50 transition whitespace-nowrap cursor-pointer"
+          className="px-3 py-2 flex items-center gap-1.5 mc-stone-btn text-amber-300 whitespace-nowrap cursor-pointer"
         >
           <span className="text-sm">⌖</span>
-          <span className="font-pixel text-[8px] sm:text-[9px]">WORLD</span>
+          <span className="font-pixel text-[8px] sm:text-[9px]">BIOMES</span>
         </button>
       </nav>
 
-      {/* Full-Screen World Map Overlay */}
       <GameWorldMap
         open={mapOpen}
         onClose={() => setMapOpen(false)}
