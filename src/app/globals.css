@@ -1,2 +1,72 @@
 @import "tailwindcss";
-body { background-color: #020617; color: #f8fafc; }
+
+:root {
+  --tk-bg: #050811;
+  --tk-surface: #0b1120;
+  --tk-accent: #00f0ff;
+  --tk-accent-2: #8b5cf6;
+  --tk-accent-glow: rgba(0, 240, 255, 0.25);
+}
+
+html,
+body {
+  background-color: var(--tk-bg);
+  color: #f8fafc;
+  font-feature-settings: "tnum" on, "lnum" on;
+}
+
+.cyber-bg {
+  background-color: var(--tk-bg);
+  background-image:
+    radial-gradient(circle at 18% 0%, var(--tk-accent-glow), transparent 42%),
+    radial-gradient(circle at 85% 15%, rgba(139, 92, 246, 0.14), transparent 38%),
+    linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+
+.cyber-card {
+  position: relative;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.82) 0%, rgba(7, 11, 22, 0.92) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+.cyber-panel {
+  background: rgba(11, 17, 32, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  backdrop-filter: blur(10px);
+}
+
+.cyber-glow {
+  box-shadow: 0 0 28px var(--tk-accent-glow);
+}
+
+.cyber-text-glow {
+  text-shadow: 0 0 18px var(--tk-accent-glow);
+}
+
+.cyber-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--tk-accent), transparent);
+  opacity: 0.45;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.cyber-input {
+  background: rgba(2, 6, 23, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #f8fafc;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.cyber-input:focus {
+  border-color: var(--tk-accent);
+  box-shadow: 0 0 0 2px var(--tk-accent-glow);
+}
