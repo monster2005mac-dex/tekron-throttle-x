@@ -7,6 +7,7 @@ import { LeaderboardTable } from "@/components/tekron/LeaderboardTable";
 import { PixelGuideWidget } from "@/components/tekron/PixelGuideWidget";
 import { TekronCard3D } from "@/components/tekron/TekronCard3D";
 import { TekronCoreScene3D } from "@/components/tekron/TekronCoreScene3D";
+import { GameHudShell } from "@/components/tekron/GameHudShell";
 import { getBrowserSupabase } from "@/lib/tekron/supabase-browser";
 import type { PublicLeaderboardRow } from "@/lib/tekron/types";
 
@@ -102,41 +103,29 @@ export function GamePortalClient({ initialAuthenticated }: { initialAuthenticate
   const checkedInCount = rows.filter((r) => r.checked_in).length;
   const passedCount = rows.filter((r) => r.inspection === "passed").length;
 
+  const hotbar = [
+    { id: "leaderboard", label: "BOARD", code: "RANKS", icon: "★", color: "#facc15", active: tab === "leaderboard", onSelect: () => setTab("leaderboard") },
+    { id: "scans", label: "SCANS", code: "RFID", icon: "◈", color: "#22d3ee", active: tab === "scans", onSelect: () => { setTab("scans"); loadLogs(); } },
+    { id: "specs", label: "SPECS", code: "TECH", icon: "⌘", color: "#ff6b00", active: tab === "specs", onSelect: () => setTab("specs") },
+  ];
+
   return (
-    <div className="tk-scanlines cyber-bg min-h-screen text-[#f5f2ff]">
-      <header className="border-b-2 border-purple-500/50 bg-[#0d0a24]/92 backdrop-blur-md px-6 py-4 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
-        <div>
-          <div className="font-terminal text-[10px] uppercase tracking-[0.22em]" style={{ color: "#ff6b00" }}>
-            &gt; TEKRON 3.0 // ARENA: THROTTLE-X &lt;
-          </div>
-          <h1 className="font-pixel text-base sm:text-lg text-white mt-1">Throttle X</h1>
-        </div>
-        <div className="flex items-center gap-2">
+    <GameHudShell
+      siteName="THROTTLE X"
+      subtitle="LIVE ARENA • GATE ENTRY & TELEMETRY"
+      badge="TEKRON 3.0 // THROTTLE-X"
+      accentHex="#ff6b00"
+      hotbar={hotbar}
+      headerRight={
+        <>
           <ConnectionPill status={status} />
           <button onClick={logout} className="rounded border-2 border-slate-500/60 bg-slate-900/80 px-3 py-1.5 font-pixel text-[9px] text-slate-200 hover:bg-slate-800 cursor-pointer">
             LOCK
           </button>
-        </div>
-      </header>
-
-      <nav className="border-b-2 border-purple-500/30 bg-[#09061a]/85 backdrop-blur px-6 flex gap-1 overflow-x-auto">
-        {(["leaderboard", "scans", "specs"] as const).map((t) => (
-          <button
-            key={t}
-            onClick={() => {
-              setTab(t);
-              if (t === "scans") loadLogs();
-            }}
-            className={`px-4 py-3 font-terminal text-xs uppercase tracking-[0.16em] border-b-2 transition whitespace-nowrap cursor-pointer ${
-              tab === t ? "border-[#8b5cf6] text-cyan-300 bg-purple-950/35" : "border-transparent text-violet-300/70 hover:text-white"
-            }`}
-          >
-            {t === "leaderboard" ? "Leaderboard" : t === "scans" ? "Gate Scans" : "Tech Specs"}
-          </button>
-        ))}
-      </nav>
-
-      <main className="mx-auto max-w-6xl p-6 pb-24 space-y-6">
+        </>
+      }
+    >
+      <main className="mx-auto max-w-6xl p-6 space-y-6">
         {tab === "leaderboard" && (
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-5 items-start">
             <div className="lg:col-span-3">
@@ -245,10 +234,10 @@ export function GamePortalClient({ initialAuthenticated }: { initialAuthenticate
       </main>
       <PixelGuideWidget
         slides={[
-          "Throttle X arena terminal is active. Use Gate Scans to monitor RFID taps.",
-          "Submit team technical specs under the Tech Specs tab.",
+          "Throttle X arena active! Press [M] for the World Map or [1]-[3] for Board/Scans/Specs.",
+          "Submit team technical specs under the Specs tab.",
         ]}
       />
-    </div>
+    </GameHudShell>
   );
 }
