@@ -147,20 +147,48 @@ body {
     0 0 20px rgba(123, 63, 228, 0.6);
 }
 
-/* Dark indigo terminal console card */
+/* Dark indigo terminal console card with real 3D bevel & shadow */
 .cyber-card {
-  background: rgba(15, 12, 30, 0.88);
+  background: linear-gradient(160deg, rgba(26, 18, 54, 0.9) 0%, rgba(12, 9, 26, 0.95) 100%);
   border: 2px solid rgba(139, 92, 246, 0.55);
   box-shadow:
-    0 0 26px rgba(123, 63, 228, 0.22),
-    inset 0 0 18px rgba(123, 63, 228, 0.08);
-  backdrop-filter: blur(8px);
-  border-radius: 10px;
+    0 18px 40px -10px rgba(0, 0, 0, 0.72),
+    0 6px 0 0 rgba(30, 16, 64, 0.85),
+    0 0 28px rgba(123, 63, 228, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 20px rgba(123, 63, 228, 0.1);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  transform-style: preserve-3d;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 200ms ease;
 }
 
 .cyber-card:hover {
   border-color: #22d3ee;
-  box-shadow: 0 0 30px rgba(34, 211, 238, 0.24);
+  box-shadow:
+    0 24px 50px -12px rgba(0, 0, 0, 0.82),
+    0 8px 0 0 rgba(22, 12, 52, 0.9),
+    0 0 36px rgba(34, 211, 238, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.tk-card-3d {
+  will-change: transform;
+}
+
+.tk-perspective {
+  perspective: 1200px;
+}
+
+.tk-title-3d {
+  text-shadow:
+    0 1px 0 #4c1d95,
+    0 2px 0 #3b0764,
+    0 3px 0 #2e1065,
+    0 4px 0 #1e1040,
+    0 5px 0 #130a2b,
+    0 12px 28px rgba(0, 0, 0, 0.85),
+    0 0 32px rgba(139, 92, 246, 0.65);
 }
 
 .cyber-panel {

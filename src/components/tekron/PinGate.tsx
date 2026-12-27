@@ -2,6 +2,8 @@
 
 import { useState, FormEvent } from "react";
 import { PixelGuideWidget } from "./PixelGuideWidget";
+import { TekronCard3D } from "./TekronCard3D";
+import { TekronCoreScene3D, type DioramaKind } from "./TekronCoreScene3D";
 
 interface Props {
   title: string;
@@ -16,8 +18,12 @@ interface Props {
 export function PinGate({
   title,
   subtitle,
+  accentHex = "#22d3ee",
+  modelKind = "hub",
   onSuccess,
 }: Props) {
+  const dioramaKind: DioramaKind =
+    modelKind === "nfc" ? "nfc" : modelKind === "trophy" ? "trophy" : modelKind === "hub" || modelKind === "core" ? "hub" : "arena";
   const [pin, setPin] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -64,9 +70,9 @@ export function PinGate({
         </div>
       </header>
 
-      {/* Center Hero + Pixel Countdown + PIN Unlock Console */}
-      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-6 text-center">
-        <h1 className="font-pixel text-3xl sm:text-6xl tracking-wide leading-tight drop-shadow-[0_6px_0_#1e1040]">
+      {/* Center Hero + Real 3D Diorama + 3D Tilt PIN Console */}
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-6 text-center tk-perspective">
+        <h1 className="font-pixel text-3xl sm:text-6xl tracking-wide leading-tight tk-title-3d">
           <span className="text-[#f5f2ff]">TEKRON</span>{" "}
           <span className="text-[#8b5cf6]">3.0</span>
         </h1>
@@ -79,8 +85,8 @@ export function PinGate({
           {title}
         </div>
 
-        {/* 4-box Tekron countdown frame */}
-        <div className="mt-5 inline-flex items-center gap-2 sm:gap-3 rounded-lg border-2 border-purple-500/60 bg-[#0d0a24]/85 px-3 py-2.5 shadow-[0_0_24px_rgba(123,63,228,0.4)]">
+        {/* 4-box Tekron countdown frame with 3D tilt */}
+        <TekronCard3D intensity={10} className="mt-5 inline-flex items-center gap-2 sm:gap-3 px-3 py-2.5 !rounded-lg">
           {[
             { v: "00", l: "DAYS" },
             { v: "00", l: "HRS" },
@@ -92,48 +98,59 @@ export function PinGate({
               <div className="font-terminal text-[9px] text-purple-300 mt-0.5">{u.l}</div>
             </div>
           ))}
-        </div>
+        </TekronCard3D>
 
         <p className="mt-4 max-w-xl font-terminal text-xs sm:text-sm text-violet-100/85 leading-relaxed">
           {subtitle}
         </p>
 
-        {/* Terminal PIN Auth Console */}
-        <form
-          onSubmit={handleSubmit}
-          className="mt-5 w-full max-w-sm cyber-card p-5 space-y-3.5 text-left"
-        >
-          <div className="flex items-center justify-between text-[10px] font-terminal uppercase tracking-[0.18em] text-cyan-300 border-b border-purple-500/35 pb-1.5">
-            <span>// SYSTEM_AUTH_V3.0</span>
-            <span className="text-amber-300">6-DIGIT PIN</span>
+        {/* Side-by-side 3D Floating Island Diorama + 3D Tilt Terminal PIN Console */}
+        <div className="mt-6 w-full max-w-3xl grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+          <div className="hidden md:block">
+            <TekronCoreScene3D
+              kind={dioramaKind}
+              accentHex={accentHex}
+              label={`${title.toUpperCase().slice(0, 14)}.3D`}
+              sublabel="DRAG TO ORBIT"
+              height={215}
+            />
           </div>
 
-          <input
-            id="tekron-pin"
-            type="password"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            value={pin}
-            onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
-            placeholder="••••••"
-            className="cyber-input w-full rounded px-4 py-2.5 text-center font-pixel text-lg tracking-[0.45em]"
-          />
+          <TekronCard3D intensity={9} className="w-full p-5 text-left">
+            <form onSubmit={handleSubmit} className="space-y-3.5">
+              <div className="flex items-center justify-between text-[10px] font-terminal uppercase tracking-[0.18em] text-cyan-300 border-b border-purple-500/35 pb-1.5">
+                <span>// SYSTEM_AUTH_V3.0</span>
+                <span className="text-amber-300">6-DIGIT PIN</span>
+              </div>
 
-          {error && (
-            <div className="rounded border border-red-400/60 bg-red-950/70 px-3 py-2 font-terminal text-xs text-red-200">
-              {error}
-            </div>
-          )}
+              <input
+                id="tekron-pin"
+                type="password"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                value={pin}
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                placeholder="••••••"
+                className="cyber-input w-full rounded px-4 py-2.5 text-center font-pixel text-lg tracking-[0.45em]"
+              />
 
-          <button
-            type="submit"
-            disabled={loading || pin.length !== 6}
-            className="tk-explore-btn w-full rounded py-3 font-pixel text-xs uppercase tracking-widest disabled:opacity-50 cursor-pointer"
-          >
-            {loading ? "LOADING..." : "EXPLORE"}
-          </button>
-        </form>
+              {error && (
+                <div className="rounded border border-red-400/60 bg-red-950/70 px-3 py-2 font-terminal text-xs text-red-200">
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading || pin.length !== 6}
+                className="tk-explore-btn w-full rounded py-3 font-pixel text-xs uppercase tracking-widest disabled:opacity-50 cursor-pointer"
+              >
+                {loading ? "LOADING..." : "EXPLORE"}
+              </button>
+            </form>
+          </TekronCard3D>
+        </div>
       </main>
 
       {/* Bottom status bar */}

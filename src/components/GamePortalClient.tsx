@@ -5,6 +5,8 @@ import { PinGate } from "@/components/tekron/PinGate";
 import { ConnectionPill } from "@/components/tekron/ConnectionPill";
 import { LeaderboardTable } from "@/components/tekron/LeaderboardTable";
 import { PixelGuideWidget } from "@/components/tekron/PixelGuideWidget";
+import { TekronCard3D } from "@/components/tekron/TekronCard3D";
+import { TekronCoreScene3D } from "@/components/tekron/TekronCoreScene3D";
 import { getBrowserSupabase } from "@/lib/tekron/supabase-browser";
 import type { PublicLeaderboardRow } from "@/lib/tekron/types";
 
@@ -74,6 +76,8 @@ export function GamePortalClient({ initialAuthenticated }: { initialAuthenticate
       <PinGate
         title="Throttle X"
         subtitle="Arena gate entry, live telemetry scoring & team tech spec terminal."
+        accentHex="#ff6b00"
+        modelKind="arena"
         onSuccess={() => setAuthed(true)}
       />
     );
@@ -138,8 +142,15 @@ export function GamePortalClient({ initialAuthenticated }: { initialAuthenticate
             <div className="lg:col-span-3">
               <LeaderboardTable eventSlug={EVENT_SLUG} rows={rows} />
             </div>
-            <div className="lg:col-span-2 space-y-4">
-              <div className="cyber-card p-5 space-y-3">
+            <div className="lg:col-span-2 space-y-4 tk-perspective">
+              <TekronCoreScene3D
+                kind="arena"
+                accentHex="#ff6b00"
+                label="THROTTLE-X.3D"
+                sublabel="DRAG TO ORBIT"
+                height={195}
+              />
+              <TekronCard3D className="p-5 space-y-3" intensity={8} glowColor="#ff6b0033">
                 <div className="font-terminal text-[11px] uppercase tracking-[0.2em] text-cyan-300 border-b border-purple-500/35 pb-1.5">
                   // ARENA_NODE.SYS
                 </div>
@@ -157,7 +168,7 @@ export function GamePortalClient({ initialAuthenticated }: { initialAuthenticate
                   <div>SCAN: <span className="text-white">POST /api/rfid/scan</span></div>
                   <div>TELEMETRY: <span className="text-white">POST /api/telemetry</span></div>
                 </div>
-              </div>
+              </TekronCard3D>
             </div>
           </div>
         )}
