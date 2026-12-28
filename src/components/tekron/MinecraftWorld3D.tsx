@@ -14,93 +14,57 @@ interface Props {
   sublabel?: string;
 }
 
+const ARENA_COLORS = ["#10b981", "#06b6d4", "#a855f7", "#f59e0b", "#f43f5e"];
+
+function createGlowTexture(inner: string, outer: string): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 64;
+  c.height = 64;
+  const ctx = c.getContext("2d")!;
+  const grad = ctx.createRadialGradient(32, 32, 1, 32, 32, 32);
+  grad.addColorStop(0, inner);
+  grad.addColorStop(0.35, outer);
+  grad.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(c);
+  tex.needsUpdate = true;
+  return tex;
+}
+
 /**
- * Crisp 16x16 nearest-neighbor pixel-art texture generator (zero external downloads).
+ * Unique Tekron 3.0 3D World:
+ * "OBSIDIAN CIRCUIT ARCHIPELAGO"
+ * - Custom GLSL atmospheric aurora sky dome (no generic starfield / no Minecraft voxels)
+ * - Sculpted hexagonal obsidian-basalt monolith field with subtle kinetic breathing
+ * - Central 3-axis precision gyroscope reactor over a reflective plasma basin
+ * - 5 orbiting arena pylon spires connected by curved fiber-optic telemetry arcs
+ * - Traveling light-pulse data packets along radial circuit buses
  */
-function makePixelTexture(base: string, noise: string[], grid = 16): THREE.CanvasTexture {
-  const c = document.createElement("canvas");
-  c.width = grid;
-  c.height = grid;
-  const ctx = c.getContext("2d")!;
-  ctx.fillStyle = base;
-  ctx.fillRect(0, 0, grid, grid);
-  for (let y = 0; y < grid; y++) {
-    for (let x = 0; x < grid; x++) {
-      const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-      const r = h - Math.floor(h);
-      if (r > 0.56) {
-        ctx.fillStyle = noise[Math.floor(r * 100) % noise.length];
-        ctx.fillRect(x, y, 1, 1);
-      }
-    }
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.magFilter = THREE.NearestFilter;
-  tex.minFilter = THREE.NearestFilter;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-function makeGrassSideTexture(): THREE.CanvasTexture {
-  const c = document.createElement("canvas");
-  c.width = 16;
-  c.height = 16;
-  const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#866043";
-  ctx.fillRect(0, 0, 16, 16);
-  for (let y = 0; y < 16; y++) {
-    for (let x = 0; x < 16; x++) {
-      const r = (Math.sin(x * 91.7 + y * 213.3) * 43758.5453) % 1;
-      if (Math.abs(r) > 0.52) {
-        ctx.fillStyle = Math.abs(r) > 0.76 ? "#6e4b32" : "#9c704e";
-        ctx.fillRect(x, y, 1, 1);
-      }
-    }
-  }
-  ctx.fillStyle = "#5aa038";
-  ctx.fillRect(0, 0, 16, 4);
-  for (let x = 0; x < 16; x++) {
-    const drop = (x * 7) % 3;
-    ctx.fillStyle = x % 2 === 0 ? "#4e8e30" : "#67b342";
-    ctx.fillRect(x, 3, 1, 1 + drop);
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.magFilter = THREE.NearestFilter;
-  tex.minFilter = THREE.NearestFilter;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-function terrainHeight(x: number, z: number): number {
-  const dist = Math.hypot(x, z);
-  // Flat central valley basin with shimmering lake in the middle
-  const valley =
-    Math.sin(x * 0.14) * Math.cos(z * 0.12) * 2.2 +
-    Math.sin(x * 0.06 + z * 0.08) * 3.1;
-  const ridge = dist > 18 ? Math.min(12, (dist - 18) * 0.52) : 0;
-  const raw = Math.floor(valley + ridge - (dist < 10 ? 2.4 : 0));
-  return raw;
-}
-
-function buildFullscreenWorld(
+function buildFullscreenCitadel(
   scene: THREE.Scene,
   camera: THREE.PerspectiveCamera,
   accentHex: string
 ) {
-  scene.background = new THREE.Color("#0f172a");
-  scene.fog = new THREE.FogExp2("#141e38", 0.0175);
+  const accent = new THREE.Color(accentHex);
+  const bgCol = new THREE.Color("#04070f");
+  scene.background = bgCol;
+  scene.fog = new THREE.FogExp2("#060b18", 0.0185);
 
-  // 1. Rich Twilight-to-Horizon Sky Dome Shader
-  const skyGeo = new THREE.SphereGeometry(120, 32, 20);
+  // 1. Custom GLSL Atmospheric Aurora Horizon Dome
+  const skyGeo = new THREE.SphereGeometry(140, 48, 32);
+  const skyUniforms = {
+    uTime: { value: 0 },
+    uAccent: { value: accent.clone() },
+    uTop: { value: new THREE.Color("#02040a") },
+    uMid: { value: new THREE.Color("#071226") },
+    uHorizon: { value: new THREE.Color("#0f2538") },
+    uCopper: { value: new THREE.Color("#3b1d2e") },
+  };
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
-    uniforms: {
-      cTop: { value: new THREE.Color("#060918") },
-      cMid: { value: new THREE.Color("#132046") },
-      cHorizon: { value: new THREE.Color("#2b4f6e") },
-      cWarm: { value: new THREE.Color("#6b3f5e") },
-    },
+    uniforms: skyUniforms,
     vertexShader: `
       varying vec3 vDir;
       void main() {
@@ -109,358 +73,447 @@ function buildFullscreenWorld(
       }
     `,
     fragmentShader: `
-      uniform vec3 cTop, cMid, cHorizon, cWarm;
+      uniform float uTime;
+      uniform vec3 uAccent, uTop, uMid, uHorizon, uCopper;
       varying vec3 vDir;
       void main() {
-        float h = clamp(vDir.y * 0.5 + 0.5, 0.0, 1.0);
-        vec3 col = mix(cHorizon, cMid, smoothstep(0.46, 0.68, h));
-        col = mix(col, cTop, smoothstep(0.66, 0.96, h));
-        float glow = smoothstep(0.56, 0.42, h) * smoothstep(0.28, 0.48, h);
-        col = mix(col, cWarm, glow * 0.55);
+        float h = clamp(vDir.y, -0.3, 1.0);
+        vec3 col = mix(uHorizon, uMid, smoothstep(-0.02, 0.34, h));
+        col = mix(col, uTop, smoothstep(0.28, 0.88, h));
+
+        // Warm subtle architectural dusk band right along the horizon
+        float dusk = exp(-pow((h - 0.01) * 7.5, 2.0));
+        col = mix(col, uCopper, dusk * 0.42);
+
+        // Sweeping signal-aurora ribbons in the upper atmosphere
+        float angle = atan(vDir.z, vDir.x);
+        float w1 = sin(angle * 3.0 + uTime * 0.22 + vDir.y * 6.0);
+        float w2 = cos(angle * 5.0 - uTime * 0.16 + vDir.y * 9.0);
+        float band = exp(-pow((h - 0.26 - w1 * 0.045) * 9.0, 2.0));
+        float aurora = band * (0.45 + 0.55 * smoothstep(-0.3, 0.9, w2));
+        col += uAccent * aurora * 0.24;
+
+        // Secondary crisp horizon scanline glow
+        float rim = exp(-pow(h * 16.0, 2.0));
+        col += uAccent * rim * 0.14;
+
         gl_FragColor = vec4(col, 1.0);
       }
     `,
   });
   scene.add(new THREE.Mesh(skyGeo, skyMat));
 
-  // Blocky Minecraft Moon
-  const moon = new THREE.Mesh(
-    new THREE.BoxGeometry(7.5, 7.5, 0.6),
-    new THREE.MeshBasicMaterial({ color: "#f8fafc" })
-  );
-  moon.position.set(-28, 34, -68);
-  moon.lookAt(0, 0, 0);
-  scene.add(moon);
-  const moonHalo = new THREE.Mesh(
-    new THREE.PlaneGeometry(18, 18),
-    new THREE.MeshBasicMaterial({
-      color: "#93c5fd",
-      transparent: true,
-      opacity: 0.14,
-      depthWrite: false,
-    })
-  );
-  moonHalo.position.set(-28, 34, -69);
-  moonHalo.lookAt(0, 0, 0);
-  scene.add(moonHalo);
+  // 2. Dramatic Three-Point Architectural Lighting
+  const hemi = new THREE.HemisphereLight("#38bdf8", "#0a0d18", 0.55);
+  scene.add(hemi);
 
-  // Crisp square Starfield
-  const starCount = 480;
-  const starPos = new Float32Array(starCount * 3);
-  for (let i = 0; i < starCount; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const elev = Math.random() * 0.72 + 0.14;
-    const r = 82 + Math.random() * 14;
-    starPos[i * 3] = Math.cos(a) * Math.cos(elev) * r;
-    starPos[i * 3 + 1] = Math.sin(elev) * r;
-    starPos[i * 3 + 2] = Math.sin(a) * Math.cos(elev) * r;
-  }
-  const starGeo = new THREE.BufferGeometry();
-  starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-  const stars = new THREE.Points(
-    starGeo,
-    new THREE.PointsMaterial({ color: "#e2e8f0", size: 0.55, sizeAttenuation: true })
-  );
-  scene.add(stars);
+  const keyLight = new THREE.DirectionalLight("#c8e6ff", 1.8);
+  keyLight.position.set(22, 34, 18);
+  scene.add(keyLight);
 
-  // 2. Three-Point Real Game Lighting
-  scene.add(new THREE.HemisphereLight("#93c5fd", "#292018", 1.1));
-  const moonLight = new THREE.DirectionalLight("#c7e0ff", 1.6);
-  moonLight.position.set(-26, 38, -32);
-  scene.add(moonLight);
-  const rimLight = new THREE.DirectionalLight("#fbbf24", 0.55);
-  rimLight.position.set(22, 14, 18);
+  const rimLight = new THREE.DirectionalLight(accent, 1.4);
+  rimLight.position.set(-28, 12, -24);
   scene.add(rimLight);
-  const centerGlow = new THREE.PointLight(accentHex, 14, 34, 1.4);
-  centerGlow.position.set(0, 6, 0);
-  scene.add(centerGlow);
 
-  // 3. Instanced Voxel Terrain & Mountains (fast single-draw-call per material!)
-  const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-  const grassMat = new THREE.MeshLambertMaterial({
-    map: makePixelTexture("#5da83c", ["#4f9432", "#6fbb49", "#46822b"]),
-  });
-  const dirtMat = new THREE.MeshLambertMaterial({
-    map: makePixelTexture("#7f5a3e", ["#69472e", "#946a49"]),
-  });
-  const stoneMat = new THREE.MeshLambertMaterial({
-    map: makePixelTexture("#6b7280", ["#525866", "#828a99", "#4b515c"]),
-  });
-  const snowMat = new THREE.MeshLambertMaterial({
-    map: makePixelTexture("#e2e8f0", ["#cbd5e1", "#f8fafc"]),
-  });
-  const leafMat = new THREE.MeshLambertMaterial({
-    map: makePixelTexture("#2f7024", ["#255a1c", "#3e8a2e", "#1e4b16"]),
-  });
-  const pineMat = new THREE.MeshLambertMaterial({
-    map: makePixelTexture("#1f4e3d", ["#183d30", "#29634e"]),
-  });
-  const woodMat = new THREE.MeshLambertMaterial({
-    map: makePixelTexture("#63472d", ["#4e3621", "#785738"]),
-  });
-  const lanternMat = new THREE.MeshBasicMaterial({ color: "#fde047" });
+  const coreLight = new THREE.PointLight(accent, 16, 48, 1.4);
+  coreLight.position.set(0, 4.5, 0);
+  scene.add(coreLight);
 
-  const grassPos: THREE.Vector3[] = [];
-  const dirtPos: THREE.Vector3[] = [];
-  const stonePos: THREE.Vector3[] = [];
-  const snowPos: THREE.Vector3[] = [];
-  const leafPos: THREE.Vector3[] = [];
-  const pinePos: THREE.Vector3[] = [];
-  const woodPos: THREE.Vector3[] = [];
-  const lanternPos: THREE.Vector3[] = [];
+  const basinLight = new THREE.PointLight("#0ea5e9", 9, 28, 1.6);
+  basinLight.position.set(0, 0.6, 0);
+  scene.add(basinLight);
 
-  const R = 30;
-  for (let x = -R; x <= R; x++) {
-    for (let z = -R; z <= R; z++) {
+  // 3. Reflective Dark Obsidian Basin Floor + Subtle Hex Grid Shader
+  const floorGeo = new THREE.CircleGeometry(78, 72);
+  floorGeo.rotateX(-Math.PI / 2);
+  const floorUniforms = {
+    uTime: { value: 0 },
+    uAccent: { value: accent.clone() },
+  };
+  const floorMat = new THREE.ShaderMaterial({
+    uniforms: floorUniforms,
+    transparent: true,
+    depthWrite: true,
+    vertexShader: `
+      varying vec3 vPos;
+      void main() {
+        vPos = position;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform vec3 uAccent;
+      varying vec3 vPos;
+      void main() {
+        float r = length(vPos.xz);
+        // Subtle radial pulse waves emanating from the Tekron core
+        float ring = sin(r * 1.15 - uTime * 1.6);
+        float pulse = smoothstep(0.92, 1.0, ring) * exp(-r * 0.032);
+
+        // Orthogonal circuit trace lines
+        float gx = smoothstep(0.965, 1.0, abs(sin(vPos.x * 0.78)));
+        float gz = smoothstep(0.965, 1.0, abs(sin(vPos.z * 0.78)));
+        float grid = max(gx, gz) * smoothstep(55.0, 6.0, r) * 0.14;
+
+        // Sunken liquid-plasma core reflection
+        float coreGlow = exp(-r * 0.16) * 0.45;
+
+        vec3 base = vec3(0.02, 0.035, 0.075);
+        vec3 col = base + uAccent * (pulse * 0.42 + grid * 0.65 + coreGlow * 0.55);
+        float alpha = smoothstep(78.0, 40.0, r);
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
+  });
+  const floor = new THREE.Mesh(floorGeo, floorMat);
+  floor.position.y = -0.35;
+  scene.add(floor);
+
+  // 4. Sculpted Hexagonal Basalt & Titanium Monolith Archipelago (InstancedMesh)
+  const hexGeo = new THREE.CylinderGeometry(1.18, 1.24, 1, 6);
+  const hexCapGeo = new THREE.CylinderGeometry(1.06, 1.06, 0.06, 6);
+
+  const hexMat = new THREE.MeshStandardMaterial({
+    color: "#0b1220",
+    metalness: 0.78,
+    roughness: 0.32,
+  });
+  const capMat = new THREE.MeshStandardMaterial({
+    color: "#162033",
+    metalness: 0.85,
+    roughness: 0.25,
+    emissive: accent,
+    emissiveIntensity: 0.14,
+  });
+
+  interface HexMeta {
+    x: number;
+    z: number;
+    baseH: number;
+    dist: number;
+    phase: number;
+    amp: number;
+    lit: boolean;
+  }
+
+  const hexList: HexMeta[] = [];
+  const hexSpacingX = 2.65;
+  const hexSpacingZ = 2.3;
+  const rings = 16;
+
+  for (let row = -rings; row <= rings; row++) {
+    for (let col = -rings; col <= rings; col++) {
+      const x = col * hexSpacingX + (row % 2 !== 0 ? hexSpacingX * 0.5 : 0);
+      const z = row * hexSpacingZ;
       const dist = Math.hypot(x, z);
-      if (dist > R + 1.5) continue;
-      const h = terrainHeight(x, z);
-      const isWater = h < -1;
 
-      if (h >= 7) snowPos.push(new THREE.Vector3(x, h, z));
-      else if (h >= 4) stonePos.push(new THREE.Vector3(x, h, z));
-      else if (!isWater) grassPos.push(new THREE.Vector3(x, h, z));
+      // Keep the central reactor amphitheater open, sculpt terraced canyons outside
+      if (dist < 6.8 || dist > 44) continue;
+      // Leave clean radial circuit boulevards along 6 directions
+      const angle = Math.atan2(z, x);
+      const spoke = Math.abs(Math.sin(angle * 3));
+      if (spoke < 0.095 && dist < 24) continue;
 
-      // Sub-surface layers so hills never look hollow from the side
-      const fillDepth = isWater ? 1 : h >= 3 ? 2 : 1;
-      for (let d = 1; d <= fillDepth; d++) {
-        if (h - d < -3) continue;
-        if (h >= 4) stonePos.push(new THREE.Vector3(x, h - d, z));
-        else dirtPos.push(new THREE.Vector3(x, h - d, z));
-      }
+      const wave = Math.sin(x * 0.18) * Math.cos(z * 0.16);
+      const rise = Math.pow(Math.max(0, (dist - 7) / 34), 1.45) * 8.5;
+      const baseH = Math.max(0.5, 0.9 + rise + wave * 1.4 + Math.sin(dist * 0.45) * 0.7);
+      const lit = dist < 22 && ((Math.abs(row * 7 + col * 13) % 9) === 0);
 
-      // Scattered pine & oak forests on outer ridges
-      if (!isWater && dist > 11 && dist < 27 && h >= -1 && h <= 5) {
-        const hash = Math.abs(Math.sin(x * 19.73 + z * 43.19) * 43758.5453) % 1;
-        if (hash > 0.942) {
-          const isPine = h >= 1 || ((x + z) & 1) === 0;
-          const th = isPine ? 4 + (Math.abs(x * z) % 2) : 3;
-          for (let ty = 1; ty <= th; ty++) woodPos.push(new THREE.Vector3(x, h + ty, z));
-          if (isPine) {
-            for (let ly = -1; ly <= 2; ly++) {
-              const rad = ly === 2 ? 0 : ly === 1 ? 1 : 2;
-              for (let lx = -rad; lx <= rad; lx++) {
-                for (let lz = -rad; lz <= rad; lz++) {
-                  if (Math.abs(lx) + Math.abs(lz) <= rad + 1) {
-                    pinePos.push(new THREE.Vector3(x + lx, h + th + ly, z + lz));
-                  }
-                }
-              }
-            }
-          } else {
-            for (let lx = -1; lx <= 1; lx++) {
-              for (let lz = -1; lz <= 1; lz++) {
-                leafPos.push(new THREE.Vector3(x + lx, h + th, z + lz));
-                if (Math.abs(lx) + Math.abs(lz) <= 1) {
-                  leafPos.push(new THREE.Vector3(x + lx, h + th + 1, z + lz));
-                }
-              }
-            }
-          }
-        }
-      }
+      hexList.push({
+        x,
+        z,
+        baseH,
+        dist,
+        phase: dist * 0.35 + angle * 2.0,
+        amp: lit ? 0.35 : 0.16,
+        lit,
+      });
     }
   }
 
-  // 4. Shimmering Sunken Valley Lake
-  const waterMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(54, 54),
-    new THREE.MeshPhongMaterial({
-      color: "#0ea5e9",
-      emissive: "#0c4a6e",
-      emissiveIntensity: 0.45,
-      shininess: 90,
-      transparent: true,
-      opacity: 0.72,
+  const hexMesh = new THREE.InstancedMesh(hexGeo, hexMat, hexList.length);
+  const capMesh = new THREE.InstancedMesh(hexCapGeo, capMat, hexList.length);
+  const dummy = new THREE.Object3D();
+  const capColor = new THREE.Color();
+
+  hexList.forEach((h, i) => {
+    dummy.position.set(h.x, h.baseH * 0.5 - 0.35, h.z);
+    dummy.scale.set(1, h.baseH, 1);
+    dummy.rotation.set(0, 0, 0);
+    dummy.updateMatrix();
+    hexMesh.setMatrixAt(i, dummy.matrix);
+
+    dummy.position.set(h.x, h.baseH - 0.32, h.z);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    capMesh.setMatrixAt(i, dummy.matrix);
+
+    if (h.lit) {
+      capColor.copy(accent).lerp(new THREE.Color("#ffffff"), 0.15);
+    } else {
+      capColor.set("#1a263d").lerp(accent, 0.08);
+    }
+    capMesh.setColorAt(i, capColor);
+  });
+  hexMesh.instanceMatrix.needsUpdate = true;
+  capMesh.instanceMatrix.needsUpdate = true;
+  if (capMesh.instanceColor) capMesh.instanceColor.needsUpdate = true;
+  scene.add(hexMesh);
+  scene.add(capMesh);
+
+  // 5. Colossal Central Kinetic Gyroscope Reactor
+  const coreGroup = new THREE.Group();
+  coreGroup.position.set(0, 4.4, 0);
+  scene.add(coreGroup);
+
+  const ringMatA = new THREE.MeshStandardMaterial({
+    color: "#1e293b",
+    metalness: 0.92,
+    roughness: 0.18,
+    emissive: accent,
+    emissiveIntensity: 0.28,
+  });
+  const ringMatB = new THREE.MeshStandardMaterial({
+    color: "#0f172a",
+    metalness: 0.9,
+    roughness: 0.22,
+    emissive: "#38bdf8",
+    emissiveIntensity: 0.22,
+  });
+
+  const outerRing = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.11, 12, 72), ringMatA);
+  const midRing = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.09, 12, 64), ringMatB);
+  const innerRing = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.07, 10, 48), ringMatA);
+  coreGroup.add(outerRing, midRing, innerRing);
+
+  // Segmented energy arc ticks around outer ring
+  const tickGeo = new THREE.BoxGeometry(0.14, 0.36, 0.14);
+  const tickMat = new THREE.MeshBasicMaterial({ color: accent });
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const tick = new THREE.Mesh(tickGeo, tickMat);
+    tick.position.set(Math.cos(a) * 3.72, Math.sin(a) * 3.72, 0);
+    tick.rotation.z = a + Math.PI / 2;
+    outerRing.add(tick);
+  }
+
+  // Faceted Icosahedral Prism Core + crisp wireframe shell
+  const prismCore = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.95, 0),
+    new THREE.MeshStandardMaterial({
+      color: accent,
+      emissive: accent,
+      emissiveIntensity: 1.4,
+      metalness: 0.3,
+      roughness: 0.1,
     })
   );
-  waterMesh.rotation.x = -Math.PI / 2;
-  waterMesh.position.y = -0.6;
-  scene.add(waterMesh);
-
-  // 5. Left Ridge Stone Watchtower / Castle Keep with Glowing Windows
-  const tx = -15;
-  const tz = -11;
-  const thBase = terrainHeight(tx, tz);
-  for (let y = 0; y < 9; y++) {
-    for (let dx = -2; dx <= 2; dx++) {
-      for (let dz = -2; dz <= 2; dz++) {
-        const edge = Math.abs(dx) === 2 || Math.abs(dz) === 2;
-        if (!edge) continue;
-        if (y === 8 && (dx + dz) % 2 !== 0) continue; // battlements
-        if ((y === 3 || y === 6) && (dx === 0 || dz === 0)) {
-          lanternPos.push(new THREE.Vector3(tx + dx, thBase + y, tz + dz));
-        } else {
-          stonePos.push(new THREE.Vector3(tx + dx, thBase + y, tz + dz));
-        }
-      }
-    }
-  }
-  const towerLight = new THREE.PointLight("#fde047", 12, 22, 1.4);
-  towerLight.position.set(tx, thBase + 6, tz);
-  scene.add(towerLight);
-
-  // Right Ridge Wooden Beacon Arch / Gatehouse
-  const gx = 16;
-  const gz = -10;
-  const ghBase = terrainHeight(gx, gz);
-  for (let y = 0; y < 7; y++) {
-    stonePos.push(new THREE.Vector3(gx - 2, ghBase + y, gz));
-    stonePos.push(new THREE.Vector3(gx + 2, ghBase + y, gz));
-  }
-  for (let dx = -2; dx <= 2; dx++) {
-    stonePos.push(new THREE.Vector3(gx + dx, ghBase + 7, gz));
-  }
-  lanternPos.push(new THREE.Vector3(gx, ghBase + 6, gz));
-  const gateLight = new THREE.PointLight("#38e8ff", 10, 20, 1.4);
-  gateLight.position.set(gx, ghBase + 5, gz);
-  scene.add(gateLight);
-
-  // Wooden Dock & Lanterns extending into the central lake
-  for (let dz = -2; dz <= 7; dz++) {
-    woodPos.push(new THREE.Vector3(-1, -0.2, dz));
-    woodPos.push(new THREE.Vector3(0, -0.2, dz));
-    woodPos.push(new THREE.Vector3(1, -0.2, dz));
-    if (dz === 7 || dz === 2) {
-      woodPos.push(new THREE.Vector3(-1, 0.8, dz));
-      woodPos.push(new THREE.Vector3(1, 0.8, dz));
-      lanternPos.push(new THREE.Vector3(-1, 1.8, dz));
-      lanternPos.push(new THREE.Vector3(1, 1.8, dz));
-    }
-  }
-
-  const dummy = new THREE.Object3D();
-  const buildInstanced = (positions: THREE.Vector3[], mat: THREE.Material) => {
-    if (positions.length === 0) return;
-    const im = new THREE.InstancedMesh(boxGeo, mat, positions.length);
-    positions.forEach((p, i) => {
-      dummy.position.copy(p);
-      dummy.updateMatrix();
-      im.setMatrixAt(i, dummy.matrix);
-    });
-    im.instanceMatrix.needsUpdate = true;
-    scene.add(im);
-  };
-
-  buildInstanced(grassPos, grassMat);
-  buildInstanced(dirtPos, dirtMat);
-  buildInstanced(stonePos, stoneMat);
-  buildInstanced(snowPos, snowMat);
-  buildInstanced(leafPos, leafMat);
-  buildInstanced(pinePos, pineMat);
-  buildInstanced(woodPos, woodMat);
-  buildInstanced(lanternPos, lanternMat);
-
-  // 6. 5 Orbiting Sky-Islands with Glowing Competition Beacons
-  const arenaColors = ["#4ade80", "#38bdf8", "#c084fc", "#fb923c", "#fb7185"];
-  const skyIslands: Array<{ group: THREE.Group; angle: number; r: number; baseY: number }> = [];
-  for (let i = 0; i < 5; i++) {
-    const g = new THREE.Group();
-    const angle = (i / 5) * Math.PI * 2 + 0.35;
-    const r = 18.5;
-    const baseY = 8.5 + (i % 2) * 2.2;
-    const c = arenaColors[i];
-
-    // Mini 3x3 grass + stone voxel island
-    for (let ix = -1; ix <= 1; ix++) {
-      for (let iz = -1; iz <= 1; iz++) {
-        const blk = new THREE.Mesh(boxGeo, grassMat);
-        blk.position.set(ix, 0, iz);
-        g.add(blk);
-        if (Math.abs(ix) + Math.abs(iz) <= 1) {
-          const under = new THREE.Mesh(boxGeo, stoneMat);
-          under.position.set(ix, -1, iz);
-          g.add(under);
-        }
-      }
-    }
-    const core = new THREE.Mesh(boxGeo, new THREE.MeshBasicMaterial({ color: c }));
-    core.scale.set(0.65, 0.65, 0.65);
-    core.position.set(0, 1.0, 0);
-    g.add(core);
-
-    const beam = new THREE.Mesh(
-      new THREE.BoxGeometry(0.28, 28, 0.28),
-      new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.24, depthWrite: false })
-    );
-    beam.position.set(0, 15, 0);
-    g.add(beam);
-
-    g.position.set(Math.cos(angle) * r, baseY, Math.sin(angle) * r);
-    scene.add(g);
-    skyIslands.push({ group: g, angle, r, baseY });
-  }
-
-  // 7. Layered Blocky Minecraft Volumetric Clouds
-  const cloudMat = new THREE.MeshBasicMaterial({
-    color: "#e2e8f0",
-    transparent: true,
-    opacity: 0.32,
-  });
-  const clouds: THREE.Group[] = [];
-  for (let i = 0; i < 16; i++) {
-    const cg = new THREE.Group();
-    const len = 2 + (i % 4);
-    for (let b = 0; b < len; b++) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.9, 3.0), cloudMat);
-      m.position.set(b * 2.8, (b % 2) * 0.4, (b % 2) * 1.1);
-      cg.add(m);
-    }
-    cg.position.set(
-      (Math.random() - 0.5) * 90,
-      19 + Math.random() * 8,
-      (Math.random() - 0.5) * 80
-    );
-    scene.add(cg);
-    clouds.push(cg);
-  }
-
-  // 8. Rising Atmospheric Fireflies & Embers
-  const fCount = 110;
-  const fPos = new Float32Array(fCount * 3);
-  for (let i = 0; i < fCount; i++) {
-    fPos[i * 3] = (Math.random() - 0.5) * 48;
-    fPos[i * 3 + 1] = Math.random() * 14 - 0.5;
-    fPos[i * 3 + 2] = (Math.random() - 0.5) * 48;
-  }
-  const fGeo = new THREE.BufferGeometry();
-  fGeo.setAttribute("position", new THREE.BufferAttribute(fPos, 3));
-  const fireflies = new THREE.Points(
-    fGeo,
-    new THREE.PointsMaterial({ color: "#a3e635", size: 0.28, transparent: true, opacity: 0.85 })
+  const prismWire = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.25, 0)),
+    new THREE.LineBasicMaterial({ color: "#e0f2fe", transparent: true, opacity: 0.65 })
   );
-  scene.add(fireflies);
+  coreGroup.add(prismCore, prismWire);
 
-  // Subtle Minecraft panoramic slow orbit
-  return (t: number) => {
-    const camAngle = t * 0.085;
-    camera.position.set(Math.sin(camAngle) * 26, 8.8 + Math.sin(t * 0.25) * 1.2, Math.cos(camAngle) * 26);
-    camera.lookAt(0, 2.2, 0);
+  // Core pedestal base rings on the floor
+  const baseRing1 = new THREE.Mesh(
+    new THREE.RingGeometry(4.2, 4.42, 6),
+    new THREE.MeshBasicMaterial({ color: accent, side: THREE.DoubleSide, transparent: true, opacity: 0.6 })
+  );
+  baseRing1.rotation.x = -Math.PI / 2;
+  baseRing1.position.y = -0.32;
+  scene.add(baseRing1);
 
-    waterMesh.position.y = -0.6 + Math.sin(t * 1.2) * 0.06;
-    stars.rotation.y = t * 0.008;
-    fireflies.rotation.y = t * 0.04;
-    fireflies.position.y = Math.sin(t * 0.7) * 0.45;
+  const baseRing2 = new THREE.Mesh(
+    new THREE.RingGeometry(5.6, 5.72, 64),
+    new THREE.MeshBasicMaterial({ color: "#38bdf8", side: THREE.DoubleSide, transparent: true, opacity: 0.35 })
+  );
+  baseRing2.rotation.x = -Math.PI / 2;
+  baseRing2.position.y = -0.31;
+  scene.add(baseRing2);
 
-    skyIslands.forEach((si, idx) => {
-      const a = si.angle + t * 0.04;
-      si.group.position.set(Math.cos(a) * si.r, si.baseY + Math.sin(t * 0.9 + idx * 1.3) * 0.75, Math.sin(a) * si.r);
-      si.group.rotation.y = t * 0.35 + idx;
+  // 6. Five Orbiting Arena Pylon Spires + Curved Fiber-Optic Data Arcs
+  const pylons: { group: THREE.Group; baseAngle: number; r: number; y: number }[] = [];
+  const packets: { mesh: THREE.Mesh; curve: THREE.QuadraticBezierCurve3; speed: number; offset: number }[] = [];
+  const packetGeo = new THREE.SphereGeometry(0.14, 8, 8);
+  const glowTex = createGlowTexture("rgba(255,255,255,0.95)", "rgba(56,189,248,0.0)");
+
+  ARENA_COLORS.forEach((hex, idx) => {
+    const col = new THREE.Color(hex);
+    const angle = (idx / ARENA_COLORS.length) * Math.PI * 2 + 0.35;
+    const radius = 16.5;
+    const px = Math.cos(angle) * radius;
+    const pz = Math.sin(angle) * radius;
+    const py = 5.4 + (idx % 2) * 1.4;
+
+    const pGroup = new THREE.Group();
+    pGroup.position.set(px, py, pz);
+
+    const spireMat = new THREE.MeshStandardMaterial({
+      color: "#0f172a",
+      metalness: 0.9,
+      roughness: 0.2,
+      emissive: col,
+      emissiveIntensity: 0.55,
     });
+    const topSpire = new THREE.Mesh(new THREE.OctahedronGeometry(0.75, 0), spireMat);
+    topSpire.scale.set(0.65, 2.3, 0.65);
+    const halo = new THREE.Mesh(
+      new THREE.TorusGeometry(1.15, 0.045, 8, 32),
+      new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.8 })
+    );
+    halo.rotation.x = Math.PI / 2;
 
-    clouds.forEach((c, idx) => {
-      c.position.x += 0.025 + (idx % 3) * 0.01;
-      if (c.position.x > 52) c.position.x = -52;
-    });
+    const glowSprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: glowTex,
+        color: col,
+        transparent: true,
+        opacity: 0.65,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
+    glowSprite.scale.set(4.5, 4.5, 1);
+
+    pGroup.add(topSpire, halo, glowSprite);
+    scene.add(pGroup);
+    pylons.push({ group: pGroup, baseAngle: angle, r: radius, y: py });
+
+    // Curved fiber-optic arc connecting pylon to central reactor
+    const start = new THREE.Vector3(px, py, pz);
+    const end = new THREE.Vector3(0, 4.4, 0);
+    const mid = new THREE.Vector3(px * 0.5, Math.max(py, 4.4) + 3.2, pz * 0.5);
+    const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
+    const arcGeo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(36));
+    const arcLine = new THREE.Line(
+      arcGeo,
+      new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.34 })
+    );
+    scene.add(arcLine);
+
+    // 2 traveling telemetry sparks per arc
+    for (let k = 0; k < 2; k++) {
+      const pMesh = new THREE.Mesh(packetGeo, new THREE.MeshBasicMaterial({ color: col }));
+      scene.add(pMesh);
+      packets.push({ mesh: pMesh, curve, speed: 0.16 + idx * 0.025, offset: k * 0.5 + idx * 0.17 });
+    }
+  });
+
+  // 7. Sparse Rising Ambient Micro-Embers (refined, crisp, subtle)
+  const emberCount = 140;
+  const emberPos = new Float32Array(emberCount * 3);
+  const emberSpeeds = new Float32Array(emberCount);
+  for (let i = 0; i < emberCount; i++) {
+    const r = 4 + Math.random() * 34;
+    const a = Math.random() * Math.PI * 2;
+    emberPos[i * 3] = Math.cos(a) * r;
+    emberPos[i * 3 + 1] = Math.random() * 18;
+    emberPos[i * 3 + 2] = Math.sin(a) * r;
+    emberSpeeds[i] = 0.008 + Math.random() * 0.016;
+  }
+  const emberGeo = new THREE.BufferGeometry();
+  emberGeo.setAttribute("position", new THREE.BufferAttribute(emberPos, 3));
+  const emberMat = new THREE.PointsMaterial({
+    size: 0.18,
+    color: accent,
+    transparent: true,
+    opacity: 0.6,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const embers = new THREE.Points(emberGeo, emberMat);
+  scene.add(embers);
+
+  // Pointer parallax state
+  let targetMX = 0;
+  let targetMY = 0;
+  let smoothMX = 0;
+  let smoothMY = 0;
+  const onMove = (e: PointerEvent) => {
+    targetMX = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
+    targetMY = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
+  };
+  window.addEventListener("pointermove", onMove, { passive: true });
+
+  camera.position.set(0, 12.2, 27.5);
+  camera.lookAt(0, 3.6, 0);
+
+  return {
+    tick: (t: number) => {
+      skyUniforms.uTime.value = t;
+      floorUniforms.uTime.value = t;
+
+      // Smooth cinematic camera drift + subtle mouse parallax
+      smoothMX += (targetMX - smoothMX) * 0.04;
+      smoothMY += (targetMY - smoothMY) * 0.04;
+      const orbitA = Math.sin(t * 0.055) * 0.42 + smoothMX * 0.22;
+      const camR = 26.8 + Math.cos(t * 0.08) * 1.4;
+      const camY = 11.4 + Math.sin(t * 0.11) * 1.1 - smoothMY * 1.6;
+      camera.position.set(Math.sin(orbitA) * camR, camY, Math.cos(orbitA) * camR);
+      camera.lookAt(smoothMX * 1.2, 3.8 - smoothMY * 0.5, 0);
+
+      // Kinetic gyroscope rotation
+      coreGroup.position.y = 4.4 + Math.sin(t * 0.9) * 0.35;
+      outerRing.rotation.set(t * 0.28, t * 0.19, 0);
+      midRing.rotation.set(-t * 0.42, t * 0.31, t * 0.12);
+      innerRing.rotation.set(t * 0.55, -t * 0.68, t * 0.25);
+      prismCore.rotation.set(t * 0.65, t * 0.85, 0);
+      prismWire.rotation.set(-t * 0.35, -t * 0.48, 0);
+      const pulseScale = 1 + Math.sin(t * 2.4) * 0.06;
+      prismCore.scale.setScalar(pulseScale);
+      baseRing1.rotation.z = t * 0.08;
+
+      // Subtle living monolith wave
+      for (let i = 0; i < hexList.length; i++) {
+        const h = hexList[i];
+        if (!h.lit && i % 3 !== 0) continue; // update subset for buttery 60fps
+        const curH = Math.max(0.35, h.baseH + Math.sin(t * 1.15 + h.phase) * h.amp);
+        dummy.position.set(h.x, curH * 0.5 - 0.35, h.z);
+        dummy.scale.set(1, curH, 1);
+        dummy.rotation.set(0, 0, 0);
+        dummy.updateMatrix();
+        hexMesh.setMatrixAt(i, dummy.matrix);
+
+        dummy.position.set(h.x, curH - 0.32, h.z);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        capMesh.setMatrixAt(i, dummy.matrix);
+      }
+      hexMesh.instanceMatrix.needsUpdate = true;
+      capMesh.instanceMatrix.needsUpdate = true;
+
+      // Orbiting pylon bobbing
+      pylons.forEach((p, idx) => {
+        p.group.position.y = p.y + Math.sin(t * 1.1 + idx * 1.4) * 0.45;
+        p.group.rotation.y = t * 0.45 + idx;
+      });
+
+      // Data packets gliding along fiber arcs
+      packets.forEach((pk) => {
+        const u = (t * pk.speed + pk.offset) % 1;
+        pk.curve.getPoint(u, pk.mesh.position);
+      });
+
+      // Rising micro-embers
+      const posArr = emberGeo.attributes.position.array as Float32Array;
+      for (let i = 0; i < emberCount; i++) {
+        posArr[i * 3 + 1] += emberSpeeds[i];
+        if (posArr[i * 3 + 1] > 18) posArr[i * 3 + 1] = 0.2;
+      }
+      emberGeo.attributes.position.needsUpdate = true;
+    },
+    cleanup: () => {
+      window.removeEventListener("pointermove", onMove);
+    },
   };
 }
 
 export function MinecraftWorld3D({
-  biome = "hub",
   accentHex = "#4ade80",
   fullscreen = false,
   height = 240,
-  label = "VOXEL_WORLD.MC",
+  label = "TEKRON_CORE.3D",
   sublabel = "DRAG TO ORBIT",
 }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -491,175 +544,96 @@ export function MinecraftWorld3D({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(fullscreen ? 52 : 45, w / h, 0.1, 200);
+    const camera = new THREE.PerspectiveCamera(fullscreen ? 48 : 44, w / h, 0.1, 220);
 
     let tickFullscreen: ((t: number) => void) | null = null;
     let tickMini: ((t: number) => void) | null = null;
-    let cleanupDrag: (() => void) | null = null;
+    let cleanupExtra: (() => void) | null = null;
 
     if (fullscreen) {
-      tickFullscreen = buildFullscreenWorld(scene, camera, accentHex);
+      const built = buildFullscreenCitadel(scene, camera, accentHex);
+      tickFullscreen = built.tick;
+      cleanupExtra = built.cleanup;
     } else {
-      camera.position.set(10.5, 7.5, 11.5);
-      camera.lookAt(0, 0.8, 0);
+      const accent = new THREE.Color(accentHex);
+      camera.position.set(0, 2.6, 8.8);
+      camera.lookAt(0, 0, 0);
 
-      const hemi = new THREE.HemisphereLight("#b7e4ff", "#4a3b2c", 1.25);
-      scene.add(hemi);
-      const sun = new THREE.DirectionalLight("#fff2cc", 2.2);
-      sun.position.set(14, 22, 12);
-      scene.add(sun);
-      const beaconLight = new THREE.PointLight(accentHex, 7, 16, 1.5);
-      beaconLight.position.set(0, 3.2, 0);
-      scene.add(beaconLight);
+      scene.add(new THREE.HemisphereLight("#bae6fd", "#090d16", 0.9));
+      const key = new THREE.DirectionalLight("#e0f2fe", 2.1);
+      key.position.set(8, 10, 6);
+      scene.add(key);
+      scene.add(new THREE.PointLight(accent, 9, 18, 1.5));
 
-      const grassTopMat = new THREE.MeshLambertMaterial({
-        map: makePixelTexture("#5da83c", ["#4f9432", "#6fbb49", "#46822b"]),
-      });
-      const dirtMat = new THREE.MeshLambertMaterial({
-        map: makePixelTexture("#866043", ["#6e4b32", "#9c704e", "#5b3e28"]),
-      });
-      const grassSideMat = new THREE.MeshLambertMaterial({ map: makeGrassSideTexture() });
-      const grassBlockMats = [grassSideMat, grassSideMat, grassTopMat, dirtMat, grassSideMat, grassSideMat];
-      const stoneMat = new THREE.MeshLambertMaterial({
-        map: makePixelTexture("#7f7f7f", ["#6b6b6b", "#949494", "#595959"]),
-      });
-      const deepslateMat = new THREE.MeshLambertMaterial({
-        map: makePixelTexture("#3f3f46", ["#2f2f35", "#52525b", "#27272a"]),
-      });
-      const woodMat = new THREE.MeshLambertMaterial({
-        map: makePixelTexture("#6b4f35", ["#523b26", "#806040"]),
-      });
-      const leafMat = new THREE.MeshLambertMaterial({
-        map: makePixelTexture("#3c8527", ["#2f6b1e", "#4ba132", "#255717"]),
-      });
-      const waterMat = new THREE.MeshLambertMaterial({ color: "#38bdf8", transparent: true, opacity: 0.78 });
-      const goldMat = new THREE.MeshLambertMaterial({
-        map: makePixelTexture("#facc15", ["#eab308", "#fde047", "#ca8a04"]),
-      });
-      const obsidianMat = new THREE.MeshLambertMaterial({
-        map: makePixelTexture("#1e1633", ["#2e224f", "#140f24", "#3b2c63"]),
-      });
-      const glowMat = new THREE.MeshBasicMaterial({ color: accentHex });
-      const oreMat = new THREE.MeshLambertMaterial({
-        map: makePixelTexture("#64748b", [accentHex, "#475569", accentHex]),
-        emissive: new THREE.Color(accentHex),
-        emissiveIntensity: 0.35,
-      });
-
-      const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-      const root = new THREE.Group();
-      scene.add(root);
-
-      const addBlock = (x: number, y: number, z: number, mat: THREE.Material | THREE.Material[]) => {
-        const m = new THREE.Mesh(boxGeo, mat);
-        m.position.set(x, y, z);
-        root.add(m);
-        return m;
-      };
-
-      const size = 3;
-      for (let x = -size; x <= size; x++) {
-        for (let z = -size; z <= size; z++) {
-          const dist = Math.abs(x) + Math.abs(z);
-          if (dist > 5) continue;
-          const isPond = x >= 1 && x <= 2 && z >= 1 && z <= 2;
-          if (isPond) {
-            addBlock(x, 0, z, waterMat);
-            addBlock(x, -1, z, dirtMat);
-          } else {
-            addBlock(x, 0, z, grassBlockMats);
-          }
-          const depth = Math.max(1, 4 - Math.floor(dist * 0.7) + (Math.abs(x * 3 + z * 5) % 2));
-          for (let d = 1; d <= depth; d++) {
-            let mat: THREE.Material = stoneMat;
-            if (d === 1) mat = dirtMat;
-            else if (d >= 3) mat = deepslateMat;
-            else if ((x + z + d) % 5 === 0) mat = oreMat;
-            addBlock(x, -d, z, mat);
-          }
-        }
-      }
-
-      for (let y = 1; y <= 3; y++) addBlock(-2, y, -2, woodMat);
-      for (let lx = -1; lx <= 1; lx++) {
-        for (let lz = -1; lz <= 1; lz++) {
-          addBlock(-2 + lx, 3, -2 + lz, leafMat);
-          if (Math.abs(lx) + Math.abs(lz) <= 1) addBlock(-2 + lx, 4, -2 + lz, leafMat);
-        }
-      }
-      addBlock(-2, 5, -2, leafMat);
-
-      if (biome === "trophy") {
-        for (let px = -1; px <= 1; px++) for (let pz = -1; pz <= 1; pz++) addBlock(px, 1, pz, goldMat);
-        addBlock(0, 2, 0, glowMat);
-      } else if (biome === "nfc") {
-        addBlock(0, 1, 0, obsidianMat);
-        addBlock(1, 1, 0, obsidianMat);
-        addBlock(-1, 1, 0, obsidianMat);
-        addBlock(0, 2, 0, oreMat);
-        addBlock(0, 3, 0, glowMat);
-      } else {
-        for (let px = -1; px <= 1; px++) {
-          for (let pz = -1; pz <= 1; pz++) if (Math.abs(px) + Math.abs(pz) <= 1) addBlock(px, 1, pz, obsidianMat);
-        }
-        addBlock(0, 1, 0, stoneMat);
-        addBlock(0, 2, 0, glowMat);
-      }
-
-      const beam = new THREE.Mesh(
-        new THREE.BoxGeometry(0.42, 14, 0.42),
-        new THREE.MeshBasicMaterial({ color: accentHex, transparent: true, opacity: 0.34, depthWrite: false })
+      const group = new THREE.Group();
+      const ringA = new THREE.Mesh(
+        new THREE.TorusGeometry(2.1, 0.08, 10, 48),
+        new THREE.MeshStandardMaterial({
+          color: "#1e293b",
+          metalness: 0.9,
+          roughness: 0.2,
+          emissive: accent,
+          emissiveIntensity: 0.4,
+        })
       );
-      beam.position.set(0, 8.5, 0);
-      root.add(beam);
-
-      const xpCube = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), glowMat);
-      xpCube.position.set(0, 3.6, 0);
-      root.add(xpCube);
+      const ringB = new THREE.Mesh(
+        new THREE.TorusGeometry(1.5, 0.06, 10, 40),
+        new THREE.MeshStandardMaterial({
+          color: "#0f172a",
+          metalness: 0.9,
+          roughness: 0.2,
+          emissive: "#38bdf8",
+          emissiveIntensity: 0.35,
+        })
+      );
+      const core = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(0.75, 0),
+        new THREE.MeshStandardMaterial({
+          color: accent,
+          emissive: accent,
+          emissiveIntensity: 1.2,
+        })
+      );
+      const wire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(0.98, 0)),
+        new THREE.LineBasicMaterial({ color: "#e0f2fe", transparent: true, opacity: 0.65 })
+      );
+      group.add(ringA, ringB, core, wire);
+      scene.add(group);
 
       let dragging = false;
       let lastX = 0;
-      let lastY = 0;
-      let rotY = 0.65;
-      let rotX = 0.08;
-      let velY = 0.005;
-
-      const onDown = (e: PointerEvent) => { dragging = true; lastX = e.clientX; lastY = e.clientY; };
+      let rotY = 0.4;
+      const el = renderer.domElement;
+      const onDown = (e: PointerEvent) => { dragging = true; lastX = e.clientX; };
       const onMove = (e: PointerEvent) => {
         if (!dragging) return;
-        velY = (e.clientX - lastX) * 0.008;
-        rotY += velY;
-        rotX = Math.max(-0.35, Math.min(0.45, rotX + (e.clientY - lastY) * 0.005));
+        rotY += (e.clientX - lastX) * 0.012;
         lastX = e.clientX;
-        lastY = e.clientY;
       };
       const onUp = () => { dragging = false; };
-      const dom = renderer.domElement;
-      dom.addEventListener("pointerdown", onDown);
+      el.addEventListener("pointerdown", onDown);
       window.addEventListener("pointermove", onMove);
       window.addEventListener("pointerup", onUp);
-      cleanupDrag = () => {
-        dom.removeEventListener("pointerdown", onDown);
+      cleanupExtra = () => {
+        el.removeEventListener("pointerdown", onDown);
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerup", onUp);
       };
 
       tickMini = (t: number) => {
-        if (!dragging) {
-          velY += (0.0045 - velY) * 0.04;
-          rotY += velY;
-        }
-        root.rotation.y = rotY;
-        root.rotation.x = rotX;
-        root.position.y = Math.sin(t * 1.1) * 0.22;
-        xpCube.rotation.y = t * 1.8;
-        xpCube.rotation.x = t * 0.9;
-        xpCube.position.y = 3.5 + Math.sin(t * 2.2) * 0.25;
-        beam.rotation.y = t * 0.8;
+        if (!dragging) rotY += 0.008;
+        group.rotation.y = rotY;
+        group.position.y = Math.sin(t * 1.4) * 0.16;
+        ringA.rotation.x = t * 0.5;
+        ringB.rotation.set(-t * 0.65, t * 0.35, 0);
+        core.rotation.set(t * 0.7, t * 0.9, 0);
+        wire.rotation.set(-t * 0.4, -t * 0.5, 0);
       };
     }
 
     const onResize = () => {
+      if (!container) return;
       const nw = container.clientWidth || (fullscreen ? window.innerWidth : 340);
       const nh = container.clientHeight || (fullscreen ? window.innerHeight : height);
       camera.aspect = nw / nh;
@@ -671,56 +645,67 @@ export function MinecraftWorld3D({
     let raf = 0;
     const clock = new THREE.Clock();
     const animate = () => {
+      raf = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
       if (tickFullscreen) tickFullscreen(t);
       if (tickMini) tickMini(t);
       renderer.render(scene, camera);
-      raf = requestAnimationFrame(animate);
     };
-    raf = requestAnimationFrame(animate);
+    animate();
 
     return () => {
       cancelAnimationFrame(raf);
-      if (cleanupDrag) cleanupDrag();
       window.removeEventListener("resize", onResize);
+      if (cleanupExtra) cleanupExtra();
       renderer.dispose();
-      if (renderer.domElement.parentNode === container) container.removeChild(renderer.domElement);
+      if (container.contains(renderer.domElement)) {
+        container.removeChild(renderer.domElement);
+      }
     };
-  }, [biome, accentHex, fullscreen, height]);
+  }, [accentHex, fullscreen, height]);
+
+  if (fallback) {
+    return (
+      <div
+        className={fullscreen ? "fixed inset-0 -z-10" : "mc-panel relative w-full overflow-hidden"}
+        style={{
+          height: fullscreen ? "100%" : height,
+          background:
+            "radial-gradient(ellipse at 50% 42%, #112a40 0%, #060b18 56%, #02040a 100%)",
+        }}
+      />
+    );
+  }
 
   if (fullscreen) {
     return (
-      <div className="fixed inset-0 z-0 pointer-events-none bg-[#0f172a]">
-        {!fallback && <div ref={containerRef} className="w-full h-full" />}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(circle at 50% 45%, rgba(6,9,24,0.08) 0%, rgba(6,9,24,0.34) 72%, rgba(6,9,24,0.68) 100%)",
-          }}
-        />
-      </div>
+      <div
+        ref={containerRef}
+        className="fixed inset-0 -z-10 h-full w-full pointer-events-none"
+        aria-hidden="true"
+      />
     );
   }
 
   return (
-    <div className="mc-panel p-3 select-none">
-      <div className="flex items-center justify-between font-terminal text-[10px] uppercase tracking-[0.16em] text-lime-300 border-b-2 border-[#3f3f46] pb-1.5 mb-1">
-        <span className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 border border-black" style={{ backgroundColor: accentHex }} />
+    <div className="mc-panel relative w-full overflow-hidden p-3">
+      <div className="mb-1 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em]">
+        <span className="flex items-center gap-2 text-amber-300">
+          <span
+            className="inline-block h-2.5 w-2.5 border border-black"
+            style={{ backgroundColor: accentHex }}
+          />
           {label}
         </span>
-        <span className="text-slate-300">VOXEL 3D</span>
+        <span className="text-slate-400">CITADEL 3D</span>
       </div>
-      {fallback ? (
-        <div style={{ height }} className="flex items-center justify-center font-pixel text-[10px] text-lime-300">
-          MINECRAFT WORLD
-        </div>
-      ) : (
-        <div ref={containerRef} style={{ height }} className="w-full cursor-grab active:cursor-grabbing" />
-      )}
-      <div className="mt-1 flex items-center justify-between font-terminal text-[10px] text-slate-300 border-t-2 border-[#3f3f46] pt-1.5">
-        <span>BEACON ONLINE</span>
+      <div
+        ref={containerRef}
+        className="w-full cursor-grab active:cursor-grabbing"
+        style={{ height }}
+      />
+      <div className="mt-1 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em]">
+        <span className="text-slate-400">REACTOR ONLINE</span>
         <span style={{ color: accentHex }}>{sublabel}</span>
       </div>
     </div>
