@@ -139,6 +139,7 @@ export function PinGate({
       </footer>
 
       <PixelGuideWidget
+        flushBottom
         slides={[
           `Welcome to ${title}! Enter your 6-digit PIN and hit ENTER WORLD.`,
           "Every arena is a live 3D voxel island linked via the [M] World Map!",
