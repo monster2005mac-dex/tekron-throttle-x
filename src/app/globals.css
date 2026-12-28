@@ -335,6 +335,13 @@ textarea:focus-visible {
   box-shadow: 0 0 0 2px rgba(112, 201, 69, 0.35);
 }
 
+.cyber-input::placeholder {
+  font-family: var(--font-mono), "Share Tech Mono", monospace;
+  letter-spacing: 0.04em;
+  color: #8b94a5;
+  font-size: 0.875rem;
+}
+
 .cyber-divider {
   height: 4px;
   background: repeating-linear-gradient(90deg, #55a630 0 12px, #866043 12px 24px, #7f7f7f 24px 36px);
