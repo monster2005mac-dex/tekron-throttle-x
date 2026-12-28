@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { GameWorldMap, type MapDestination } from "./GameWorldMap";
+import { MinecraftWorld3D } from "./MinecraftWorld3D";
 
 interface Props {
   siteName: string;
@@ -58,9 +59,12 @@ export function GameHudShell({
 
   return (
     <div
-      className="cyber-bg min-h-screen text-white flex flex-col"
+      className="relative min-h-screen text-white flex flex-col overflow-x-hidden"
       style={{ "--tk-accent": accentHex } as React.CSSProperties}
     >
+      {/* Same live panoramic 3D Minecraft voxel world as the lock screen */}
+      <MinecraftWorld3D fullscreen accentHex={accentHex} />
+
       {/* Top Minecraft Stone HUD Bar */}
       <header className="sticky top-0 z-30 border-b-4 border-[#0e0f14] bg-[#25272f]/95 backdrop-blur-sm px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
         <div className="flex items-center gap-3">
@@ -97,7 +101,7 @@ export function GameHudShell({
       </header>
 
       {/* Main Voxel Viewport */}
-      <div className="flex-1 pb-24">{children}</div>
+      <div className="relative z-10 flex-1 pb-24">{children}</div>
 
       {/* Bottom Minecraft Inventory Hotbar */}
       <nav
