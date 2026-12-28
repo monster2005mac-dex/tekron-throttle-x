@@ -47,19 +47,19 @@ function buildFullscreenCitadel(
   accentHex: string
 ) {
   const accent = new THREE.Color(accentHex);
-  const bgCol = new THREE.Color("#04070f");
+  const bgCol = new THREE.Color("#0b1529");
   scene.background = bgCol;
-  scene.fog = new THREE.FogExp2("#060b18", 0.0185);
+  scene.fog = new THREE.FogExp2("#0d1a33", 0.0145);
 
-  // 1. Custom GLSL Atmospheric Aurora Horizon Dome
+  // 1. Vibrant Atmospheric Aurora Sky Dome (visible on every GPU, never black)
   const skyGeo = new THREE.SphereGeometry(140, 48, 32);
   const skyUniforms = {
     uTime: { value: 0 },
     uAccent: { value: accent.clone() },
-    uTop: { value: new THREE.Color("#02040a") },
-    uMid: { value: new THREE.Color("#071226") },
-    uHorizon: { value: new THREE.Color("#0f2538") },
-    uCopper: { value: new THREE.Color("#3b1d2e") },
+    uTop: { value: new THREE.Color("#060c1f") },
+    uMid: { value: new THREE.Color("#10254a") },
+    uHorizon: { value: new THREE.Color("#1f4e70") },
+    uCopper: { value: new THREE.Color("#6b324e") },
   };
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
@@ -77,25 +77,28 @@ function buildFullscreenCitadel(
       uniform vec3 uAccent, uTop, uMid, uHorizon, uCopper;
       varying vec3 vDir;
       void main() {
-        float h = clamp(vDir.y, -0.3, 1.0);
-        vec3 col = mix(uHorizon, uMid, smoothstep(-0.02, 0.34, h));
-        col = mix(col, uTop, smoothstep(0.28, 0.88, h));
+        float h = clamp(vDir.y, -0.35, 1.0);
+        vec3 col = mix(uHorizon, uMid, smoothstep(-0.04, 0.36, h));
+        col = mix(col, uTop, smoothstep(0.30, 0.90, h));
 
-        // Warm subtle architectural dusk band right along the horizon
-        float dusk = exp(-pow((h - 0.01) * 7.5, 2.0));
-        col = mix(col, uCopper, dusk * 0.42);
+        // Warm copper-magenta horizon glow (use x*x, never pow(neg, 2.0) to avoid GLSL NaN blackouts)
+        float d = (h - 0.02) * 5.2;
+        float dusk = exp(-(d * d));
+        col = mix(col, uCopper, dusk * 0.58);
 
         // Sweeping signal-aurora ribbons in the upper atmosphere
         float angle = atan(vDir.z, vDir.x);
-        float w1 = sin(angle * 3.0 + uTime * 0.22 + vDir.y * 6.0);
-        float w2 = cos(angle * 5.0 - uTime * 0.16 + vDir.y * 9.0);
-        float band = exp(-pow((h - 0.26 - w1 * 0.045) * 9.0, 2.0));
-        float aurora = band * (0.45 + 0.55 * smoothstep(-0.3, 0.9, w2));
-        col += uAccent * aurora * 0.24;
+        float w1 = sin(angle * 3.0 + uTime * 0.25 + vDir.y * 5.5);
+        float w2 = cos(angle * 5.0 - uTime * 0.18 + vDir.y * 8.0);
+        float b = (h - 0.24 - w1 * 0.06) * 6.0;
+        float band = exp(-(b * b));
+        float aurora = band * (0.55 + 0.45 * smoothstep(-0.3, 0.9, w2));
+        col += uAccent * aurora * 0.48;
 
-        // Secondary crisp horizon scanline glow
-        float rim = exp(-pow(h * 16.0, 2.0));
-        col += uAccent * rim * 0.14;
+        // Crisp luminous horizon rim
+        float rm = h * 11.0;
+        float rim = exp(-(rm * rm));
+        col += mix(uAccent, vec3(0.3, 0.85, 1.0), 0.45) * rim * 0.36;
 
         gl_FragColor = vec4(col, 1.0);
       }
@@ -103,27 +106,31 @@ function buildFullscreenCitadel(
   });
   scene.add(new THREE.Mesh(skyGeo, skyMat));
 
-  // 2. Dramatic Three-Point Architectural Lighting
-  const hemi = new THREE.HemisphereLight("#38bdf8", "#0a0d18", 0.55);
+  // 2. Strong, Balanced Architectural Lighting (NO unlit metalness blackouts)
+  const hemi = new THREE.HemisphereLight("#7dd3fc", "#1e293b", 1.35);
   scene.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight("#c8e6ff", 1.8);
+  const keyLight = new THREE.DirectionalLight("#e0f2fe", 2.4);
   keyLight.position.set(22, 34, 18);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(accent, 1.4);
-  rimLight.position.set(-28, 12, -24);
+  const rimLight = new THREE.DirectionalLight(accent, 1.9);
+  rimLight.position.set(-28, 16, -22);
   scene.add(rimLight);
 
-  const coreLight = new THREE.PointLight(accent, 16, 48, 1.4);
-  coreLight.position.set(0, 4.5, 0);
+  const fillLight = new THREE.DirectionalLight("#f472b6", 0.75);
+  fillLight.position.set(0, 10, -30);
+  scene.add(fillLight);
+
+  const coreLight = new THREE.PointLight(accent, 28, 60, 1.2);
+  coreLight.position.set(0, 5.2, 0);
   scene.add(coreLight);
 
-  const basinLight = new THREE.PointLight("#0ea5e9", 9, 28, 1.6);
-  basinLight.position.set(0, 0.6, 0);
+  const basinLight = new THREE.PointLight("#38bdf8", 14, 34, 1.3);
+  basinLight.position.set(0, 1.2, 0);
   scene.add(basinLight);
 
-  // 3. Reflective Dark Obsidian Basin Floor + Subtle Hex Grid Shader
+  // 3. Luminous Circuit Basin Floor
   const floorGeo = new THREE.CircleGeometry(78, 72);
   floorGeo.rotateX(-Math.PI / 2);
   const floorUniforms = {
@@ -147,21 +154,18 @@ function buildFullscreenCitadel(
       varying vec3 vPos;
       void main() {
         float r = length(vPos.xz);
-        // Subtle radial pulse waves emanating from the Tekron core
-        float ring = sin(r * 1.15 - uTime * 1.6);
-        float pulse = smoothstep(0.92, 1.0, ring) * exp(-r * 0.032);
+        float ring = sin(r * 1.05 - uTime * 1.6);
+        float pulse = smoothstep(0.86, 1.0, ring) * exp(-r * 0.028);
 
-        // Orthogonal circuit trace lines
-        float gx = smoothstep(0.965, 1.0, abs(sin(vPos.x * 0.78)));
-        float gz = smoothstep(0.965, 1.0, abs(sin(vPos.z * 0.78)));
-        float grid = max(gx, gz) * smoothstep(55.0, 6.0, r) * 0.14;
+        float gx = smoothstep(0.955, 1.0, abs(sin(vPos.x * 0.78)));
+        float gz = smoothstep(0.955, 1.0, abs(sin(vPos.z * 0.78)));
+        float grid = max(gx, gz) * smoothstep(62.0, 4.0, r) * 0.34;
 
-        // Sunken liquid-plasma core reflection
-        float coreGlow = exp(-r * 0.16) * 0.45;
+        float coreGlow = exp(-r * 0.13) * 0.65;
 
-        vec3 base = vec3(0.02, 0.035, 0.075);
-        vec3 col = base + uAccent * (pulse * 0.42 + grid * 0.65 + coreGlow * 0.55);
-        float alpha = smoothstep(78.0, 40.0, r);
+        vec3 base = vec3(0.055, 0.10, 0.19);
+        vec3 col = base + mix(uAccent, vec3(0.22, 0.78, 1.0), 0.3) * (pulse * 0.72 + grid * 0.85 + coreGlow * 0.65);
+        float alpha = smoothstep(78.0, 38.0, r);
         gl_FragColor = vec4(col, alpha);
       }
     `,
@@ -172,19 +176,19 @@ function buildFullscreenCitadel(
 
   // 4. Sculpted Hexagonal Basalt & Titanium Monolith Archipelago (InstancedMesh)
   const hexGeo = new THREE.CylinderGeometry(1.18, 1.24, 1, 6);
-  const hexCapGeo = new THREE.CylinderGeometry(1.06, 1.06, 0.06, 6);
+  const hexCapGeo = new THREE.CylinderGeometry(1.06, 1.06, 0.09, 6);
 
   const hexMat = new THREE.MeshStandardMaterial({
-    color: "#0b1220",
-    metalness: 0.78,
-    roughness: 0.32,
+    color: "#1e2d47",
+    metalness: 0.28,
+    roughness: 0.58,
   });
   const capMat = new THREE.MeshStandardMaterial({
-    color: "#162033",
-    metalness: 0.85,
-    roughness: 0.25,
+    color: "#334c70",
+    metalness: 0.22,
+    roughness: 0.42,
     emissive: accent,
-    emissiveIntensity: 0.14,
+    emissiveIntensity: 0.28,
   });
 
   interface HexMeta {
@@ -250,9 +254,9 @@ function buildFullscreenCitadel(
     capMesh.setMatrixAt(i, dummy.matrix);
 
     if (h.lit) {
-      capColor.copy(accent).lerp(new THREE.Color("#ffffff"), 0.15);
+      capColor.copy(accent).lerp(new THREE.Color("#ffffff"), 0.35);
     } else {
-      capColor.set("#1a263d").lerp(accent, 0.08);
+      capColor.set("#36507a").lerp(accent, 0.18);
     }
     capMesh.setColorAt(i, capColor);
   });
@@ -268,18 +272,18 @@ function buildFullscreenCitadel(
   scene.add(coreGroup);
 
   const ringMatA = new THREE.MeshStandardMaterial({
-    color: "#1e293b",
-    metalness: 0.92,
-    roughness: 0.18,
+    color: "#334155",
+    metalness: 0.35,
+    roughness: 0.35,
     emissive: accent,
-    emissiveIntensity: 0.28,
+    emissiveIntensity: 0.55,
   });
   const ringMatB = new THREE.MeshStandardMaterial({
-    color: "#0f172a",
-    metalness: 0.9,
-    roughness: 0.22,
+    color: "#1e3a5f",
+    metalness: 0.3,
+    roughness: 0.38,
     emissive: "#38bdf8",
-    emissiveIntensity: 0.22,
+    emissiveIntensity: 0.5,
   });
 
   const outerRing = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.11, 12, 72), ringMatA);
@@ -350,11 +354,11 @@ function buildFullscreenCitadel(
     pGroup.position.set(px, py, pz);
 
     const spireMat = new THREE.MeshStandardMaterial({
-      color: "#0f172a",
-      metalness: 0.9,
-      roughness: 0.2,
+      color: "#1e293b",
+      metalness: 0.35,
+      roughness: 0.35,
       emissive: col,
-      emissiveIntensity: 0.55,
+      emissiveIntensity: 0.95,
     });
     const topSpire = new THREE.Mesh(new THREE.OctahedronGeometry(0.75, 0), spireMat);
     topSpire.scale.set(0.65, 2.3, 0.65);
@@ -388,7 +392,7 @@ function buildFullscreenCitadel(
     const arcGeo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(36));
     const arcLine = new THREE.Line(
       arcGeo,
-      new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.34 })
+      new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.65 })
     );
     scene.add(arcLine);
 
@@ -681,7 +685,11 @@ export function MinecraftWorld3D({
     return (
       <div
         ref={containerRef}
-        className="fixed inset-0 -z-10 h-full w-full pointer-events-none"
+        className="fixed inset-0 z-0 h-full w-full pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(ellipse at 50% 42%, #183b5c 0%, #0d1a33 52%, #060c1f 100%)",
+        }}
         aria-hidden="true"
       />
     );
