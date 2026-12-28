@@ -76,9 +76,9 @@ export function PinGate({
           TEKRON <span className="text-lime-400">3.0</span>
         </h1>
         <div className="mt-3 font-pixel text-[10px] sm:text-xs uppercase tracking-widest text-amber-300 drop-shadow-[2px_2px_0_#000]">
-          {title} — VOXEL EDITION
+          {title}
         </div>
-        <p className="mt-2 max-w-lg font-terminal text-sm text-slate-100 drop-shadow-[1px_1px_0_#000]">
+        <p className="mt-2.5 max-w-md font-terminal text-sm text-slate-100/95 leading-relaxed drop-shadow-[1px_1px_0_#000]">
           {subtitle}
         </p>
 
@@ -132,9 +132,10 @@ export function PinGate({
       </main>
 
       {/* Bottom Minecraft Status */}
-      <footer className="relative z-10 flex justify-center pb-5 px-4">
-        <div className="tk-brand-pill px-4 py-1.5 font-terminal text-xs text-lime-300">
-          ● REALTIME SERVER ONLINE • 8 LINKED WORLDS
+      <footer className="relative z-10 flex justify-center sm:justify-start pb-4 px-4 sm:px-6">
+        <div className="tk-brand-pill px-4 py-1.5 font-terminal text-xs text-lime-300 flex items-center gap-2">
+          <span className="h-2 w-2 bg-lime-400 border border-black mc-beacon-dot" />
+          <span>ONLINE &bull; 8 LINKED WORLDS</span>
         </div>
       </footer>
 

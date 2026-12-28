@@ -26,14 +26,26 @@ body {
 
 .font-pixel {
   font-family: var(--font-pixel), "Press Start 2P", monospace;
+  letter-spacing: 0.04em;
+  line-height: 1.45;
 }
 
 .font-display {
   font-family: var(--font-display), "Orbitron", sans-serif;
+  letter-spacing: 0.03em;
 }
 
 .font-terminal {
   font-family: var(--font-mono), "Share Tech Mono", monospace;
+  letter-spacing: 0.025em;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #70c945;
+  outline-offset: 2px;
 }
 
 @keyframes mcFloatDust {
@@ -73,18 +85,19 @@ body {
   z-index: 1;
 }
 
-/* Classic Minecraft beveled stone inventory panel */
+/* Classic Minecraft beveled stone inventory panel (translucent over live 3D world) */
 .mc-panel,
 .cyber-card {
-  background: linear-gradient(180deg, #2d313d 0%, #1d2028 100%);
-  border-top: 3px solid #636979;
-  border-left: 3px solid #636979;
-  border-right: 3px solid #101217;
-  border-bottom: 3px solid #101217;
+  background: linear-gradient(180deg, rgba(42, 46, 58, 0.88) 0%, rgba(24, 27, 35, 0.93) 100%);
+  border-top: 3px solid #6b7280;
+  border-left: 3px solid #6b7280;
+  border-right: 3px solid #0e1015;
+  border-bottom: 3px solid #0e1015;
   box-shadow:
-    0 0 0 2px #08090c,
-    0 14px 32px rgba(0, 0, 0, 0.62),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    0 0 0 2px #07080b,
+    0 16px 36px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
   border-radius: 0px;
   transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
@@ -239,11 +252,11 @@ body {
 
 /* Minecraft inventory slot (used in hotbar & stats) */
 .mc-slot {
-  background: #16181d;
+  background: rgba(18, 20, 26, 0.92);
   border-top: 2px solid #090a0d;
   border-left: 2px solid #090a0d;
-  border-right: 2px solid #4e525e;
-  border-bottom: 2px solid #4e525e;
+  border-right: 2px solid #525763;
+  border-bottom: 2px solid #525763;
 }
 
 .mc-slot-active {

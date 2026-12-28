@@ -66,7 +66,7 @@ export function GameHudShell({
       <MinecraftWorld3D fullscreen accentHex={accentHex} />
 
       {/* Top Minecraft Stone HUD Bar */}
-      <header className="sticky top-0 z-30 border-b-4 border-[#0e0f14] bg-[#25272f]/95 backdrop-blur-sm px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-[0_4px_16px_rgba(0,0,0,0.5)]">
+      <header className="sticky top-0 z-30 border-b-4 border-[#0e0f14] bg-[#1e2028]/90 backdrop-blur-md px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-[0_6px_20px_rgba(0,0,0,0.55)]">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -101,7 +101,7 @@ export function GameHudShell({
       </header>
 
       {/* Main Voxel Viewport */}
-      <div className="relative z-10 flex-1 pb-24">{children}</div>
+      <div className="relative z-10 flex-1 pb-28">{children}</div>
 
       {/* Bottom Minecraft Inventory Hotbar */}
       <nav
