@@ -227,3 +227,9 @@ body {
 .tk-scanlines::after {
   content: none;
 }
+
+
+/* Remove old CRT scanlines in Minecraft mode */
+.tk-scanlines::after {
+  content: none;
+}
