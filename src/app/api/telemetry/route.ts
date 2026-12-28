@@ -35,6 +35,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Device unauthorized for telemetry." }, { status: 403 });
   }
 
+  await db
+    .from("iot_devices")
+    .update({ last_seen_at: new Date().toISOString() })
+    .eq("device_id", dev.device_id);
+
   const { error: insErr } = await db.from("telemetry_events").insert({
     reading_id: parsed.data.reading_id,
     device_id: parsed.data.device_id,

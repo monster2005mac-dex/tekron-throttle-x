@@ -35,6 +35,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Device unauthorized for gate scan." }, { status: 403 });
   }
 
+  await db
+    .from("iot_devices")
+    .update({ last_seen_at: new Date().toISOString() })
+    .eq("device_id", dev.device_id);
+
   // Idempotency check on scan_id
   const { data: existingLog } = await db
     .from("rfid_logs")
