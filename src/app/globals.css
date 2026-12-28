@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --tk-bg: #181a1f;
+  --tk-bg: #14171f;
   --tk-stone: #3a3d45;
   --tk-stone-dark: #25272e;
   --tk-grass: #55a630;
@@ -36,17 +36,36 @@ body {
   font-family: var(--font-mono), "Share Tech Mono", monospace;
 }
 
-/* Minecraft subtle pixel-stone repeating background for inner pages */
+@keyframes mcFloatDust {
+  0%, 100% { transform: translateY(0px) opacity(0.5); }
+  50% { transform: translateY(-10px) opacity(1); }
+}
+
+@keyframes mcBeaconPulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(132, 204, 22, 0.45); }
+  50% { box-shadow: 0 0 24px rgba(132, 204, 22, 0.9), 0 0 42px rgba(56, 232, 255, 0.35); }
+}
+
+@keyframes mcGradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Rich Minecraft Command Citadel pixel-stone & atmospheric emerald-diamond background */
 .cyber-bg {
   position: relative;
   min-height: 100vh;
-  background-color: #1c1e24;
+  background-color: #151820;
   background-image:
-    linear-gradient(rgba(0, 0, 0, 0.25) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.25) 1px, transparent 1px),
-    radial-gradient(circle at 20% 0%, rgba(85, 166, 48, 0.14), transparent 45%),
-    radial-gradient(circle at 80% 10%, rgba(56, 232, 255, 0.1), transparent 42%);
-  background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%;
+    radial-gradient(ellipse at 18% 12%, rgba(85, 166, 48, 0.22) 0%, transparent 45%),
+    radial-gradient(ellipse at 82% 8%, rgba(56, 232, 255, 0.16) 0%, transparent 42%),
+    radial-gradient(ellipse at 50% 95%, rgba(168, 85, 247, 0.16) 0%, transparent 50%),
+    linear-gradient(rgba(0, 0, 0, 0.32) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.32) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 32px 32px, 32px 32px, 64px 64px, 64px 64px;
 }
 
 .cyber-bg > * {
@@ -57,25 +76,30 @@ body {
 /* Classic Minecraft beveled stone inventory panel */
 .mc-panel,
 .cyber-card {
-  background: linear-gradient(180deg, #2d3038 0%, #202229 100%);
-  border-top: 3px solid #595e6b;
-  border-left: 3px solid #595e6b;
-  border-right: 3px solid #121318;
-  border-bottom: 3px solid #121318;
+  background: linear-gradient(180deg, #2d313d 0%, #1d2028 100%);
+  border-top: 3px solid #636979;
+  border-left: 3px solid #636979;
+  border-right: 3px solid #101217;
+  border-bottom: 3px solid #101217;
   box-shadow:
-    0 0 0 2px #090a0d,
-    0 12px 28px rgba(0, 0, 0, 0.55);
-  border-radius: 2px;
-  transition: transform 140ms ease, border-color 140ms ease;
+    0 0 0 2px #08090c,
+    0 14px 32px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  border-radius: 0px;
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .cyber-card:hover {
   border-top-color: #70c945;
   border-left-color: #70c945;
+  box-shadow:
+    0 0 0 2px #08090c,
+    0 18px 36px rgba(0, 0, 0, 0.7),
+    0 0 24px -6px rgba(112, 201, 69, 0.35);
 }
 
 .cyber-panel {
-  background: #23252c;
+  background: #22252d;
   border-top: 2px solid #525763;
   border-left: 2px solid #525763;
   border-right: 2px solid #121318;
@@ -83,13 +107,26 @@ body {
   box-shadow: 0 0 0 2px #0a0b0e;
 }
 
-/* Grass-green Minecraft primary button ("PLAY" / "EXPLORE") */
-.tk-explore-btn {
-  background: linear-gradient(180deg, #70c945 0%, #55a630 62%, #448926 100%);
+/* Minecraft grass-block header strip */
+.mc-grass-strip {
+  height: 6px;
+  background: repeating-linear-gradient(
+    90deg,
+    #70c945 0 12px,
+    #55a630 12px 24px,
+    #448926 24px 36px
+  );
+  border-bottom: 3px solid #6e4b32;
+}
+
+/* Grass-green Minecraft primary button ("PLAY" / "EXPLORE" / "IMPORT EXCEL") */
+.tk-explore-btn,
+.mc-emerald-btn {
+  background: linear-gradient(180deg, #74d148 0%, #55a630 62%, #3f7e22 100%);
   color: #ffffff;
   text-shadow: 2px 2px 0 #1f4b10;
-  border-top: 3px solid #a6eb7a;
-  border-left: 3px solid #a6eb7a;
+  border-top: 3px solid #aef082;
+  border-left: 3px solid #aef082;
   border-right: 3px solid #2b5f16;
   border-bottom: 3px solid #2b5f16;
   box-shadow: 0 0 0 2px #0c1808, 0 5px 0 0 #1e4210;
@@ -97,37 +134,112 @@ body {
   transition: transform 100ms ease, filter 100ms ease, box-shadow 100ms ease;
 }
 
-.tk-explore-btn:hover:not(:disabled) {
+.tk-explore-btn:hover:not(:disabled),
+.mc-emerald-btn:hover:not(:disabled) {
   filter: brightness(1.08);
   transform: translateY(-1px);
-  box-shadow: 0 0 0 2px #0c1808, 0 6px 0 0 #1e4210;
+  box-shadow: 0 0 0 2px #0c1808, 0 6px 0 0 #1e4210, 0 0 18px rgba(112, 201, 69, 0.45);
 }
 
-.tk-explore-btn:active:not(:disabled) {
+.tk-explore-btn:active:not(:disabled),
+.mc-emerald-btn:active:not(:disabled) {
   transform: translateY(3px);
   box-shadow: 0 0 0 2px #0c1808, 0 1px 0 0 #1e4210;
 }
 
+/* Diamond-blue Minecraft button */
+.mc-diamond-btn {
+  background: linear-gradient(180deg, #52f0ff 0%, #0891b2 65%, #0e7490 100%);
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #083344;
+  border-top: 3px solid #a5f3fc;
+  border-left: 3px solid #a5f3fc;
+  border-right: 3px solid #164e63;
+  border-bottom: 3px solid #164e63;
+  box-shadow: 0 0 0 2px #05161c, 0 5px 0 0 #083344;
+  border-radius: 0px;
+  transition: transform 100ms ease, filter 100ms ease;
+}
+
+.mc-diamond-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.mc-diamond-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 2px #05161c, 0 1px 0 0 #083344;
+}
+
+/* Gold-block Minecraft button */
+.mc-gold-btn {
+  background: linear-gradient(180deg, #fde047 0%, #eab308 62%, #ca8a04 100%);
+  color: #1c1917;
+  text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.35);
+  border-top: 3px solid #fef08a;
+  border-left: 3px solid #fef08a;
+  border-right: 3px solid #854d0e;
+  border-bottom: 3px solid #854d0e;
+  box-shadow: 0 0 0 2px #1c1204, 0 5px 0 0 #713f12;
+  border-radius: 0px;
+  transition: transform 100ms ease, filter 100ms ease;
+}
+
+.mc-gold-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.mc-gold-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 2px #1c1204, 0 1px 0 0 #713f12;
+}
+
+/* Amethyst-purple Minecraft button */
+.mc-amethyst-btn {
+  background: linear-gradient(180deg, #c084fc 0%, #7c3aed 65%, #5b21b6 100%);
+  color: #ffffff;
+  text-shadow: 2px 2px 0 #2e1065;
+  border-top: 3px solid #e9d5ff;
+  border-left: 3px solid #e9d5ff;
+  border-right: 3px solid #3b0764;
+  border-bottom: 3px solid #3b0764;
+  box-shadow: 0 0 0 2px #120521, 0 5px 0 0 #2e1065;
+  border-radius: 0px;
+  transition: transform 100ms ease, filter 100ms ease;
+}
+
+.mc-amethyst-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.mc-amethyst-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 2px #120521, 0 1px 0 0 #2e1065;
+}
+
 /* Stone Minecraft secondary button */
 .mc-stone-btn {
-  background: linear-gradient(180deg, #525663 0%, #3d404a 100%);
+  background: linear-gradient(180deg, #565b69 0%, #3d404b 100%);
   color: #ffffff;
   text-shadow: 1px 1px 0 #121318;
-  border-top: 2px solid #7d8294;
-  border-left: 2px solid #7d8294;
-  border-right: 2px solid #1c1d22;
-  border-bottom: 2px solid #1c1d22;
+  border-top: 2px solid #858b9e;
+  border-left: 2px solid #858b9e;
+  border-right: 2px solid #1a1b20;
+  border-bottom: 2px solid #1a1b20;
   box-shadow: 0 0 0 2px #090a0d;
   border-radius: 0px;
+  transition: filter 120ms ease;
 }
 
 .mc-stone-btn:hover {
-  filter: brightness(1.12);
+  filter: brightness(1.14);
 }
 
 /* Minecraft inventory slot (used in hotbar & stats) */
 .mc-slot {
-  background: #17181d;
+  background: #16181d;
   border-top: 2px solid #090a0d;
   border-left: 2px solid #090a0d;
   border-right: 2px solid #4e525e;
@@ -135,20 +247,26 @@ body {
 }
 
 .mc-slot-active {
-  background: #2e3340;
+  background: #2e3442;
   border: 3px solid #f8fafc;
-  box-shadow: 0 0 0 2px #090a0d, 0 0 14px rgba(132, 204, 22, 0.55);
+  box-shadow: 0 0 0 2px #090a0d, 0 0 16px rgba(132, 204, 22, 0.55);
 }
 
 /* Minecraft XP bar */
 .mc-xp-track {
-  background: #101410;
-  border: 2px solid #090a0d;
-  box-shadow: inset 0 1px 0 #2e3a2e;
+  background: #0d120d;
+  border: 2px solid #08090c;
+  box-shadow: inset 0 1px 0 #2a3a2a;
 }
 
 .mc-xp-fill {
-  background: linear-gradient(180deg, #a3e635 0%, #65a30d 100%);
+  background: linear-gradient(90deg, #65a30d, #a3e635, #4ade80, #a3e635);
+  background-size: 200% 100%;
+  animation: mcGradientShift 4s linear infinite;
+}
+
+.mc-beacon-dot {
+  animation: mcBeaconPulse 2.4s ease-in-out infinite;
 }
 
 /* Extruded Minecraft title text */
@@ -163,9 +281,9 @@ body {
 }
 
 .tk-brand-pill {
-  background: rgba(24, 26, 33, 0.88);
-  border-top: 2px solid #595e6b;
-  border-left: 2px solid #595e6b;
+  background: rgba(24, 26, 33, 0.9);
+  border-top: 2px solid #5e6473;
+  border-left: 2px solid #5e6473;
   border-right: 2px solid #121318;
   border-bottom: 2px solid #121318;
   box-shadow: 0 0 0 2px #090a0d;
@@ -180,20 +298,20 @@ body {
 }
 
 .tk-dialogue-box {
-  background: #23252c;
+  background: #23262e;
   border-top: 3px solid #6b7280;
   border-left: 3px solid #6b7280;
   border-right: 3px solid #111216;
   border-bottom: 3px solid #111216;
-  box-shadow: 0 0 0 2px #090a0d, 0 8px 20px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 0 0 2px #090a0d, 0 10px 24px rgba(0, 0, 0, 0.72);
 }
 
 .cyber-input {
-  background: #0e1014;
+  background: #0d0f13;
   border-top: 2px solid #050608;
   border-left: 2px solid #050608;
-  border-right: 2px solid #525763;
-  border-bottom: 2px solid #525763;
+  border-right: 2px solid #565b69;
+  border-bottom: 2px solid #565b69;
   color: #f8fafc;
   outline: none;
   border-radius: 0px;
@@ -223,13 +341,6 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Remove old CRT scanlines in Minecraft mode */
-.tk-scanlines::after {
-  content: none;
-}
-
-
-/* Remove old CRT scanlines in Minecraft mode */
 .tk-scanlines::after {
   content: none;
 }
