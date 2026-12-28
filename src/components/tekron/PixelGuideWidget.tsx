@@ -7,8 +7,14 @@ const DEFAULT_SLIDES = [
   "Press [M] anytime to open the Biome World Map across all 8 servers.",
 ];
 
-export function PixelGuideWidget({ slides = DEFAULT_SLIDES }: { slides?: string[] }) {
-  const [open, setOpen] = useState(true);
+export function PixelGuideWidget({
+  slides = DEFAULT_SLIDES,
+  defaultOpen = true,
+}: {
+  slides?: string[];
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
   const [idx, setIdx] = useState(0);
 
   if (!open) {

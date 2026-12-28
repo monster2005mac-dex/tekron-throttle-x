@@ -136,7 +136,7 @@ export function GameHudShell({
           className="px-3 py-2 flex items-center gap-1.5 mc-stone-btn text-amber-300 whitespace-nowrap cursor-pointer"
         >
           <span className="text-sm">⌖</span>
-          <span className="font-pixel text-[8px] sm:text-[9px]">BIOMES</span>
+          <span className="font-pixel text-[8px] sm:text-[9px]">PORTALS</span>
         </button>
       </nav>
 
